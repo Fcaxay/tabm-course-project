@@ -139,7 +139,7 @@ pytest -q
 | Covertype | Macro-F1（越高越好） | 0.6212 ± 0.0128 | **0.7062 ± 0.0199** | 0.6338 ± 0.0276 | 0.6350 ± 0.0107 | 0.6282 ± 0.0090 | 0.6101 ± 0.0175 |
 | California | RMSE（越低越好） | 51299.4 ± 285.1 | **45296.9 ± 469.4** | 50942.1 ± 291.9 | 50352.4 ± 150.9 | 50273.2 ± 260.0 | 50415.8 ± 179.5 |
 
-说明：上表每个单元格是同设置 5 个种子的均值；逐种子的标准差和更多指标（Accuracy、LogLoss、ECE、MAE、R²、训练/推理时间、参数量）见
+说明：上表每个单元格是同设置 5 个种子的均值；逐种子的标准差和更多指标（Accuracy、LogLoss、ECE、MAE、R²、训练/推理时间、参数量、峰值内存）见
 [main_results.csv](results/summary/main_results.csv)。
 
 主要观察：
@@ -151,6 +151,10 @@ pytest -q
   [efficiency_vs_k.png](results/figures/efficiency_vs_k.png)）。
 - **成员分析**：k=16 的成员正确性/残差相关较高（Adult 约 0.88，Covertype 约 0.81，California 约 0.97），集成相对成员平均的提升较小；这与“成员高度相似、集成收益有限”的解释一致（见
   [member_analysis.png](results/figures/member_analysis.png)）。
+- **误差分析**：Covertype 上 TabM k=16 对少数类召回明显低于 HGB（class 4：0.137 vs 0.431；class 5：0.352 vs 0.586）；Adult 正类召回 0.618 vs 0.653；California 高房价 Q4 的 RMSE 最大（TabM 约 77013 vs HGB 约 68595）。见
+  [error_analysis.png](results/figures/error_analysis.png)、
+  [error_analysis_classification.csv](results/summary/error_analysis_classification.csv) 和
+  [error_analysis_regression.csv](results/summary/error_analysis_regression.csv)。
 
 **假设检验（课程规模）**：
 
@@ -169,6 +173,7 @@ python -m tabm_project.cli prepare --config configs/default.yaml
 python -m tabm_project.cli run-all --config configs/default.yaml
 python scripts/aggregate_results.py --config configs/default.yaml
 python scripts/make_figures.py --config configs/default.yaml
+python scripts/error_analysis.py --config configs/default.yaml
 ```
 
 `run-all` 会跳过已有 `metrics.json` 的运行；需要重跑时加 `--force`。

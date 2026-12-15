@@ -88,8 +88,9 @@ def plot_efficiency_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
         ("train_time_s", "Training time (s)"),
         ("inference_time_per_sample_ms", "Inference time (ms/sample)"),
         ("n_params", "Trainable parameters"),
+        ("peak_memory_mb", "Peak process memory (MB)"),
     ]
-    figure, axes = plt.subplots(1, 3, figsize=(15, 4))
+    figure, axes = plt.subplots(1, 4, figsize=(20, 4))
     for axis, (metric, label) in zip(axes, metrics, strict=True):
         for dataset in datasets:
             tabm = summary[

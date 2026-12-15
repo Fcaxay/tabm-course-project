@@ -100,6 +100,8 @@ def build_tables(results_root: Path, summary_root: Path) -> None:
         "inference_time_per_sample_ms",
         "inference_time_per_sample_ms_std",
         "n_params",
+        "peak_memory_mb",
+        "peak_memory_mb_std",
     ]
     primary_columns = [
         column for column in primary_columns if column in summary.columns
