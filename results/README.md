@@ -14,6 +14,8 @@
   - [all_runs.csv](summary/all_runs.csv)：93 次运行逐个展开；
   - [main_results.csv](summary/main_results.csv)：按 数据集/模型/k 聚合的均值与标准差；
   - [tabm_k_ablation.csv](summary/tabm_k_ablation.csv)：TabM k 消融；
-  - [member_analysis.csv](summary/member_analysis.csv)：成员分析。
-- 图表在 [figures/](figures/)。
+  - [member_analysis.csv](summary/member_analysis.csv)：成员分析；
+  - [error_analysis_classification.csv](summary/error_analysis_classification.csv)：逐类 recall/precision/F1；
+  - [error_analysis_regression.csv](summary/error_analysis_regression.csv)：按目标四分位的 RMSE/MAE。
+- 图表在 [figures/](figures/)，其中 `error_analysis.png` 展示逐类召回与回归误差。
 - 权重保存在被 Git 忽略的 `artifacts/` 目录，仅本地保留。
