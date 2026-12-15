@@ -180,6 +180,7 @@ def _model_specs() -> list[tuple[str, str, int]]:
 def build_report(
     template: Path, metrics_csv: Path, output: Path, figures_dir: Path
 ) -> None:
+    """Build the final DOCX from the cover template and saved results."""
     metrics = pd.read_csv(metrics_csv)
     document = Document(str(template))
 
@@ -390,11 +391,13 @@ def build_report(
         "HGB 在三个数据集的主指标上均最强：Adult 的 ROC-AUC 为 0.9283，Covertype 的 "
         "Macro-F1 为 0.7062，California 的 RMSE 为 45296.9。普通 MLP 与 TabM 的差距较小。"
         "在 Adult 上，TabM k=16 的 ROC-AUC 为 0.9163，比 MLP 的 0.9137 高 0.0026，Macro-F1"
-        "也略高；在 Covertype 上，TabM k=4 的 Macro-F1 为 0.6350，是 TabM 的最好结果，但"
+        "也略高；在 Covertype 上，TabM k=4 的 Macro-F1 为 0.6350，"
+        "是 TabM 在测试集上的最高结果，但"
         "k=16 降至 0.6101；在 California 上，TabM k=8 的 RMSE 为 50273.2，k=16 为 50415.8。"
         "Covertype 上 HGB 的 Accuracy/Macro-F1 更强，而 TabM/MLP 的 ROC-AUC 更高（TabM k=1 "
         "为 0.9591），说明不同指标对模型的排序不同。Dummy 基线接近随机或均值预测，明显弱于"
-        "其他模型。",
+        "其他模型。文中的“最高”只是测试集结果描述；早停和模型选择只使用验证集，测试集不参与"
+        "调参或选模。",
     )
 
     _add_heading(document, "4.2  k 消融与效率", level=2)
@@ -518,8 +521,8 @@ def build_report(
     _add_body(
         document,
         "复现材料：代码仓库为 tabm-course-project（实验版本 v0.2.1，最终提交版本 "
-        "v1.0.0），完整结果见 results/README.md、results/summary/main_results.csv "
-        "和 results/figures/。",
+        "v1.1.0），完整结果见 results/README.md、results/summary/main_results.csv "
+        "和 results/figures/；逐运行代码版本映射见 results/run_manifest.csv。",
     )
 
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -527,6 +530,7 @@ def build_report(
 
 
 def main() -> None:
+    """Parse CLI arguments and build the report."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--template", required=True, type=Path)
     parser.add_argument(

@@ -39,6 +39,7 @@ class MLPBaseline(nn.Module):
     def forward(
         self, x_num: torch.Tensor | None, x_cat: torch.Tensor | None = None
     ) -> torch.Tensor:
+        """Return logits/regression outputs from numerical and categorical features."""
         parts: list[torch.Tensor] = []
         if x_num is not None and x_num.shape[1] > 0:
             parts.append(x_num)

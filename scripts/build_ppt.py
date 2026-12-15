@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 from pptx import Presentation
@@ -11,6 +12,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
+from pptx.slide import Slide
 from pptx.util import Inches, Pt
 
 NAVY = RGBColor(15, 42, 67)
@@ -40,7 +42,7 @@ def _set_font(
 
 
 def add_text(
-    slide,
+    slide: Slide,
     x: float,
     y: float,
     w: float,
@@ -49,11 +51,12 @@ def add_text(
     size: float = 16,
     *,
     bold: bool = False,
-    color=NAVY,
-    align=PP_ALIGN.LEFT,
+    color: RGBColor = NAVY,
+    align: PP_ALIGN = PP_ALIGN.LEFT,
     name: str = FONT,
-    anchor=MSO_ANCHOR.TOP,
-):
+    anchor: MSO_ANCHOR = MSO_ANCHOR.TOP,
+) -> Any:
+    """Add a wrapped text box; newlines create separate paragraphs."""
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.clear()
@@ -73,7 +76,7 @@ def add_text(
 
 
 def add_bullets(
-    slide,
+    slide: Slide,
     x: float,
     y: float,
     w: float,
@@ -81,10 +84,11 @@ def add_bullets(
     items: list[str],
     *,
     size: float = 16,
-    color=DARK,
+    color: RGBColor = DARK,
     space_after: float = 7,
     bullet: str = "• ",
 ) -> None:
+    """Add a bulleted text box."""
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.clear()
@@ -103,16 +107,17 @@ def add_bullets(
 
 
 def add_rect(
-    slide,
+    slide: Slide,
     x: float,
     y: float,
     w: float,
     h: float,
-    fill,
+    fill: RGBColor,
     *,
-    line=None,
+    line: RGBColor | None = None,
     radius: bool = False,
-):
+) -> Any:
+    """Add a filled rectangle or rounded rectangle."""
     shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE
     shape = slide.shapes.add_shape(
         shape_type, Inches(x), Inches(y), Inches(w), Inches(h)
@@ -130,7 +135,7 @@ def add_rect(
 
 
 def add_card(
-    slide,
+    slide: Slide,
     x: float,
     y: float,
     w: float,
@@ -138,10 +143,11 @@ def add_card(
     title: str,
     body: str,
     *,
-    accent=TEAL,
+    accent: RGBColor = TEAL,
     title_size: float = 17,
     body_size: float = 13,
-):
+) -> None:
+    """Add a light card with an accent bar, title and body."""
     add_rect(slide, x, y, w, h, LIGHT, radius=True)
     add_rect(slide, x, y, 0.08, h, accent)
     add_text(
@@ -158,7 +164,8 @@ def add_card(
     add_text(slide, x + 0.25, y + 0.65, w - 0.4, h - 0.75, body, body_size, color=DARK)
 
 
-def add_arrow(slide, x1: float, y1: float, x2: float, y2: float):
+def add_arrow(slide: Slide, x1: float, y1: float, x2: float, y2: float) -> None:
+    """Add a right-pointing arrow between two points."""
     shape = slide.shapes.add_shape(
         MSO_SHAPE.RIGHT_ARROW, Inches(x1), Inches(y1), Inches(x2 - x1), Inches(y2 - y1)
     )
@@ -167,7 +174,8 @@ def add_arrow(slide, x1: float, y1: float, x2: float, y2: float):
     shape.line.fill.background()
 
 
-def add_footer(slide, index: int, total: int):
+def add_footer(slide: Slide, index: int, total: int) -> None:
+    """Add a footer and slide counter."""
     add_rect(slide, 0, 7.12, 13.333, 0.02, MID)
     add_text(
         slide,
@@ -192,7 +200,8 @@ def add_footer(slide, index: int, total: int):
     )
 
 
-def content_slide(prs: Presentation, title: str):
+def content_slide(prs: Presentation, title: str) -> Slide:
+    """Create a blank content slide with the common title and accent."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_rect(slide, 0, 0, 0.14, 7.5, NAVY)
     add_text(slide, 0.55, 0.28, 12.2, 0.6, title, 27, bold=True, color=NAVY)
@@ -214,6 +223,7 @@ def _metric(
 
 
 def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
+    """Build the nine-slide defense deck from saved metrics and figures."""
     metrics = pd.read_csv(metrics_csv)
     prs = Presentation()
     prs.slide_width = Inches(13.333)
@@ -491,7 +501,7 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         [
             "HGB 在三个数据集的主指标上均最强：Adult 0.9283 · Covertype 0.7062 · California 45296.9。",
             "TabM 在 Adult 上比 MLP 高 0.0026；但 Covertype/California 上 k=16 没有优势。",
-            "TabM 的最佳 k：Covertype k=4（Macro-F1 0.6350）；California k=8（RMSE 50273.2）。",
+            "测试集上 TabM 最高：Covertype k=4（Macro-F1 0.6350）；California k=8（RMSE 50273.2）。",
             "指标排序会分化：Covertype 上 HGB 的 Macro-F1 更强，TabM/MLP 的 ROC-AUC 更高。",
         ],
         size=13.5,
@@ -654,9 +664,9 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         4.2,
         2.2,
         [
-            "仓库 tag：v1.0.0（实验 v0.2.1）",
+            "仓库 tag：v1.1.0（实验 v0.2.1）",
             "93 次运行 · 21 行汇总 · 6 张图",
-            "Ruff 通过 · pytest 10 项通过",
+            "Ruff 通过 · pytest 16 项通过",
             "报告与 PPT 位于 paper/",
         ],
         size=14,
@@ -691,6 +701,7 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
 
 
 def main() -> None:
+    """Parse command-line arguments and build the defense deck."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--metrics", default=Path("results/summary/main_results.csv"), type=Path

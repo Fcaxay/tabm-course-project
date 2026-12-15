@@ -73,12 +73,14 @@ class PeakMemoryTracker:
         self._torch_peak = None
 
     def reset_cuda(self, device: torch.device) -> None:
+        """Reset CUDA peak-memory statistics for the selected device."""
         if device.type == "cuda":
             import torch
 
             torch.cuda.reset_peak_memory_stats(device)
 
     def peak_mb(self, device: torch.device) -> float | None:
+        """Return peak memory use in MiB for CUDA or the current process."""
         if device.type == "cuda":
             import torch
 

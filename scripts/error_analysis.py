@@ -39,6 +39,7 @@ def _load_predictions(
 def classification_error_analysis(
     results_root: Path, dataset: str, n_classes: int
 ) -> list[dict]:
+    """Compute per-class recall, precision and F1 from saved test predictions."""
     from sklearn.metrics import confusion_matrix
 
     rows: list[dict] = []
@@ -78,6 +79,7 @@ def classification_error_analysis(
 
 
 def regression_error_analysis(results_root: Path, dataset: str) -> list[dict]:
+    """Compute RMSE and MAE by test-target quartile from saved predictions."""
     rows: list[dict] = []
     for run_prefix, label in MODEL_RUNS:
         predictions: list[tuple[np.ndarray, np.ndarray]] = []
@@ -124,6 +126,7 @@ def plot_error_analysis(
     regression: pd.DataFrame,
     figure_dir: Path,
 ) -> None:
+    """Plot per-class recall and target-quartile regression error."""
     figure, axes = plt.subplots(1, 3, figsize=(16, 4))
     for axis, dataset in zip(axes[:2], ["adult", "covertype"], strict=True):
         subset = classification[
@@ -183,6 +186,7 @@ def plot_error_analysis(
 
 
 def main() -> None:
+    """Parse CLI arguments and run the error-analysis pipeline."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()

@@ -1,0 +1,55 @@
+{
+  "generated_on": "2026-12-15",
+  "note": "Raw files are local and excluded from git; these checksums document the saved copies.",
+  "files": [
+    {
+      "path": "data/raw/adult.csv",
+      "bytes": 5612951,
+      "sha256": "1b9a499f55c08531a69cfd9ca846a39396c7c29873bf1ed1b70e6060646e9587",
+      "rows": 48842,
+      "role": "pipeline input; OpenML 1590 / Adult"
+    },
+    {
+      "path": "data/raw/covertype.csv",
+      "bytes": 75751072,
+      "sha256": "fe7693c0c2722e2eb2112ec84c180439c8583872db87fbbd848e1ce5a5c3e158",
+      "rows": 581012,
+      "role": "pipeline input; OpenML 1596 / Covertype"
+    },
+    {
+      "path": "data/raw/california.csv",
+      "bytes": 1975539,
+      "sha256": "32aeed471dc6c82880efa4372e1b594b92bb4a80f4dc8f0592053c858c8678de",
+      "rows": 20640,
+      "role": "pipeline input; California Housing"
+    },
+    {
+      "path": "data/raw/adult.pq",
+      "bytes": 528745,
+      "sha256": "01f7570bc4c800d473e9381615e6a5b0eca53900196bbf9f751439545c909263",
+      "rows": null,
+      "role": "OpenML 1590 parquet cache used for local fallback"
+    },
+    {
+      "path": "data/raw/covtype.data.gz",
+      "bytes": 11240707,
+      "sha256": "614360d0257557dd1792834a85a1cdebfadc3c4f30b011d56afee7ffb5b15771",
+      "rows": null,
+      "role": "UCI Covertype archive used for local fallback"
+    },
+    {
+      "path": "data/raw/houses.zip",
+      "bytes": 536977,
+      "sha256": "8b18f0a01cf9c99a65174d18fa582aa31971dfe55a26ad794f3299937c3708d7",
+      "rows": null,
+      "role": "StatLib California Housing archive"
+    },
+    {
+      "path": "data/raw/houses/cadata.txt",
+      "bytes": 4686855,
+      "sha256": "5e407d03adc03eb6aa34360c2976ee534d8309287dd49e3c22688630bddc9271",
+      "rows": null,
+      "role": "StatLib California Housing data text"
+    }
+  ]
+}

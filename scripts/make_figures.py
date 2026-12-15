@@ -50,6 +50,7 @@ def _baseline(summary: pd.DataFrame, dataset: str, model: str, metric: str) -> f
 
 
 def plot_performance_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
+    """Plot the primary metric against ensemble size k for all datasets."""
     datasets = ["adult", "covertype", "california"]
     figure, axes = plt.subplots(1, 3, figsize=(15, 4))
     for axis, dataset in zip(axes, datasets, strict=True):
@@ -83,6 +84,7 @@ def plot_performance_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
 
 
 def plot_efficiency_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
+    """Plot training time, inference time, parameter count and peak memory against k."""
     datasets = ["adult", "covertype", "california"]
     metrics = [
         ("train_time_s", "Training time (s)"),
@@ -110,6 +112,7 @@ def plot_efficiency_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
 
 
 def plot_metric_vs_params(summary: pd.DataFrame, figure_dir: Path) -> None:
+    """Plot the primary metric against trainable parameter count."""
     datasets = ["adult", "covertype", "california"]
     figure, axes = plt.subplots(1, 3, figsize=(15, 4))
     for axis, dataset in zip(axes, datasets, strict=True):
@@ -152,6 +155,7 @@ def plot_metric_vs_params(summary: pd.DataFrame, figure_dir: Path) -> None:
 
 
 def plot_member_analysis(results_root: Path, figure_dir: Path) -> None:
+    """Plot member-average and ensemble metrics plus member diversity."""
     records = []
     for path in sorted((results_root / "raw").glob("*/tabm_k16_s0/metrics.json")):
         records.append(json.loads(path.read_text(encoding="utf-8")))
@@ -211,6 +215,7 @@ def plot_member_analysis(results_root: Path, figure_dir: Path) -> None:
 
 
 def plot_calibration(results_root: Path, figure_dir: Path) -> None:
+    """Plot reliability diagrams for the k=16 TabM runs."""
     datasets = []
     for name in ["adult", "covertype"]:
         path = results_root / "raw" / name / "tabm_k16_s0" / "predictions.npz"
@@ -248,6 +253,7 @@ def plot_calibration(results_root: Path, figure_dir: Path) -> None:
 
 
 def main() -> None:
+    """Parse CLI arguments and generate all summary figures."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()
