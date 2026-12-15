@@ -1,5 +1,7 @@
 # TabM Course-Scale Reproduction (ICLR 2025)
 
+[![CI](https://github.com/Fcaxay/tabm-course-project/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fcaxay/tabm-course-project/actions/workflows/ci.yml)
+
 本项目是《深度学习》期末项目的课程规模复现：在主论文
 [TabM: Advancing Tabular Deep Learning with Parameter-Efficient Ensembling](https://arxiv.org/abs/2410.24210)
 的官方实现基础上，比较 TabM、普通 MLP 和树模型在三个公开表格数据集上的性能、效率与成员多样性。
@@ -200,7 +202,9 @@ member_analysis、calibration、error_analysis）。实际生成的逐样本预�
 
 - 已完成：三个数据集准备、工程代码、93 次课程规模实验、汇总表与图、论文式报告（DOCX/PDF）和答辩 PPT。
 - 最终提交版本：tag `v1.1.0`；实验运行对应版本：tag `v0.2.1`。
-- GitHub 远程仓库、PR 与原创贡献记录需由提交者补充；本地仓库已用 feature 分支提交并合并。
+- GitHub 仓库：<https://github.com/Fcaxay/tabm-course-project>
+- 协作记录：`feature/compliance-fixes` 已通过 PR #1 合并到 `main`；`main` 的 CI 通过，工作流见
+  [`.github/workflows/ci.yml`](.github/workflows/ci.yml)。
 
 ## 报告与答辩材料
 
