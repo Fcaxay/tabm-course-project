@@ -38,6 +38,22 @@
 
 - covertype: train 子采样 10%，val 子采样 10%；test 保持完整。
 
+## 文件完整性
+
+本地保存的原始数据文件大小与 SHA256 见 [checksums.json](checksums.json)（由
+[write_data_checksums.py](../scripts/write_data_checksums.py) 生成）。原始文件不提交 Git，
+该校验文件用于确认后续重新获取的 CSV 与本实验使用的副本一致。主要文件如下：
+
+| 文件 | 行数 | 字节数 | SHA256 |
+|---|---:|---:|---|
+| `data/raw/adult.csv` | 48,842 | 5,612,951 | `1b9a499f55c08531a69cfd9ca846a39396c7c29873bf1ed1b70e6060646e9587` |
+| `data/raw/covertype.csv` | 581,012 | 75,751,072 | `fe7693c0c2722e2eb2112ec84c180439c8583872db87fbbd848e1ce5a5c3e158` |
+| `data/raw/california.csv` | 20,640 | 1,975,539 | `32aeed471dc6c82880efa4372e1b594b92bb4a80f4dc8f0592053c858c8678de` |
+
+California Housing 没有单一的 OpenML 版本号；本实验记录的是 StatLib
+`houses.zip` 中的 `cadata.txt` 在 2026-12-15 的获取快照，并按 scikit-learn 的特征定义
+派生，其哈希也记录在 `checksums.json`。
+
 ## 许可与引用
 
 - Adult、Covertype：OpenML 页面标注的 licence 为 Public；原始来源见 UCI。
