@@ -54,6 +54,7 @@ def _numeric_columns(frame: pd.DataFrame) -> list[str]:
 
 
 def build_tables(results_root: Path, summary_root: Path) -> None:
+    """Read per-run metrics and write all summary tables."""
     summary_root.mkdir(parents=True, exist_ok=True)
     rows = []
     for path in sorted((results_root / "raw").glob("*/*/metrics.json")):
@@ -125,6 +126,7 @@ def build_tables(results_root: Path, summary_root: Path) -> None:
 
 
 def main() -> None:
+    """Parse CLI arguments and build summary tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()

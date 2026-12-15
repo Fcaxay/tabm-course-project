@@ -20,6 +20,7 @@ def _load(path: str) -> dict:
 
 
 def command_download(args: argparse.Namespace) -> int:
+    """Download raw datasets defined in the configuration."""
     config = _load(args.config)
     counts = download_all(config)
     for name, count in counts.items():
@@ -28,6 +29,7 @@ def command_download(args: argparse.Namespace) -> int:
 
 
 def command_prepare(args: argparse.Namespace) -> int:
+    """Prepare and cache all datasets or one selected dataset."""
     config = _load(args.config)
     names = list(config["datasets"]) if args.dataset == "all" else [args.dataset]
     for name in names:
@@ -41,6 +43,7 @@ def command_prepare(args: argparse.Namespace) -> int:
 
 
 def command_run(args: argparse.Namespace) -> int:
+    """Run one experiment and print its test metrics."""
     config = _load(args.config)
     if getattr(args, "device", None):
         config["device"] = args.device
@@ -110,6 +113,7 @@ def _run_commands(
 
 
 def command_run_all(args: argparse.Namespace) -> int:
+    """Run the full configured experiment matrix."""
     config = _load(args.config)
     datasets = (
         list(config["datasets"]) if args.datasets == "all" else args.datasets.split(",")
@@ -118,6 +122,7 @@ def command_run_all(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the command-line argument parser."""
     parser = argparse.ArgumentParser(
         description="Course-scale TabM reproduction pipeline."
     )

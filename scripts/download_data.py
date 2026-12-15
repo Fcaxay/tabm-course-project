@@ -116,6 +116,7 @@ def write_data_card(config: dict) -> None:
 
 
 def main() -> None:
+    """Parse CLI arguments, prepare datasets and write the data card."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()
