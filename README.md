@@ -178,6 +178,11 @@ python scripts/error_analysis.py --config configs/default.yaml
 
 `run-all` 会跳过已有 `metrics.json` 的运行；需要重跑时加 `--force`。
 
+预期输出：`results/raw/**/metrics.json` 共 93 个；`results/summary/main_results.csv` 共 21 行汇总；
+`results/figures/` 中共 6 张 PNG（performance_vs_k、efficiency_vs_k、metric_vs_params、
+member_analysis、calibration、error_analysis）。实际生成的逐样本预测保存在 `results/raw/**/predictions.npz`，
+逐成员预测保存在 TabM k=16 的 `member_preds.npz`（这些大文件不提交 Git）。
+
 ## 实验设置与课程缩减
 
 - 固定数据划分：64%/16%/20% train/val/test，划分种子 42，所有方法共用同一划分。
@@ -200,6 +205,14 @@ python scripts/error_analysis.py --config configs/default.yaml
 - 学号：`202425310717`；姓名：`待填写`。
 - 当前按个人项目整理；如为小组，请在此补充成员、分工与贡献。
 - 生成式 AI 使用说明：本项目使用生成式 AI 辅助代码编写、调试、数据准备、绘图与文档整理；提交者需核验代码、结果和结论，并对正确性承担责任。
+
+## 已知问题
+
+- 部分网络环境下 OpenML/figshare 下载不稳定；[data/README.md](data/README.md) 记录了本地使用的等价来源。
+- 在当前 Windows 沙箱中，sklearn HistGradientBoosting 的 joblib 并行会触发管道权限错误；
+  `train_tree_model` 已改为单线程路径（详见 `docs/environment.md` 和代码注释）。
+- 93 次实验启动时 Git 尚未初始化，因此 `run_info.json` 的 `git_commit` 为 `null`；训练代码与提交
+  `860c505` 一致，之后未修改训练逻辑（见 [results/README.md](results/README.md)）。
 
 ## 已知限制、许可证与第三方来源
 
