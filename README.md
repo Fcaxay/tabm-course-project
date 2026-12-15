@@ -29,14 +29,14 @@ TabM 用共享主干 + 低成本成员特定缩放/适配参数，一次并行�
 tabm-course-project/
 ├─ .github/                 # CI 与 PR 模板
 ├─ configs/                 # 实验配置
-├─ data/                    # 数据说明与本地数据目录（大文件不入库）
+├─ data/                    # 数据说明、校验和与本地数据目录（大文件不入库）
 ├─ docs/                    # 架构与实验说明
-├─ scripts/                 # 下载、汇总、绘图等入口
+├─ scripts/                 # 下载、汇总、绘图、报告与 PPT 入口
 ├─ src/tabm_project/        # 正式业务代码
 ├─ tests/                   # 单元测试与冒烟测试
-├─ results/                 # 原始结果、汇总表和图表
+├─ results/                 # 原始结果、汇总表、运行清单和图表
 ├─ artifacts/               # 本地权重（gitignore）
-├─ paper/                   # 论文式报告（生成）
+├─ paper/                   # 论文式报告与答辩 PPT（生成）
 ├─ pyproject.toml
 ├─ .gitignore
 ├─ LICENSE
@@ -83,6 +83,7 @@ python scripts/download_data.py --config configs/default.yaml
 ```
 
 这会下载/缓存三个数据集到 `data/raw/`，生成固定划分文件 `data/splits/` 和预处理缓存 `data/processed/`，并写入 `data/README.md`。原始数据和缓存不提交 Git。
+本地保存的原始文件大小与 SHA256 见 [`data/checksums.json`](data/checksums.json)；可用 `python scripts/write_data_checksums.py` 生成。
 
 ## 快速开始（最小可运行）
 
@@ -121,7 +122,7 @@ ruff check .
 pytest -q
 ```
 
-至少包含：数据划分与无泄漏测试、指标单元测试、模型输出形状/梯度测试、端到端冒烟测试。
+目前 16 项测试通过，覆盖数据划分与无泄漏、指标、模型输出形状/梯度、端到端冒烟、配置加载、CLI 参数解析和实验标识/环境版本。
 
 ## 主要结果与指标口径
 
@@ -145,8 +146,9 @@ pytest -q
 主要观察：
 
 - **Adult**：TabM k=16 的 ROC-AUC（0.9163）比 MLP（0.9137）高约 0.0026，但 HGB（0.9283）仍明显更强。
-- **Covertype**：HGB 的 Macro-F1（0.7062）最高；TabM 的最佳为 k=4（0.6350），k=16 反而降到 0.6101。ROC-AUC 上 TabM k=1 最高（0.9591），与 HGB（0.9330）呈现不同排序。
-- **California**：HGB 的 RMSE（45296.9）最低；TabM 的最佳为 k=8（50273.2），k=16 略回升到 50415.8。
+- **Covertype**：HGB 的 Macro-F1（0.7062）最高；在测试集上 TabM 中最高的是 k=4（0.6350），k=16 反而降到 0.6101。ROC-AUC 上 TabM k=1 最高（0.9591），与 HGB（0.9330）呈现不同排序。
+- **California**：HGB 的 RMSE（45296.9）最低；在测试集上 TabM 中最高的是 k=8（50273.2），k=16 略回升到 50415.8。
+- 上述“测试集上最高”只是结果描述；早停和模型选择只使用验证集，测试集不参与调参或选模。
 - **效率**：TabM 训练时间随 k 明显增长。Adult 从 k=1 的约 6.1 秒到 k=16 的约 107.7 秒；Covertype 从 5.2 秒到 63.0 秒；California 从 6.4 秒到 64.3 秒。参数量也从约 2–3 万增到约 3–5 万（见
   [efficiency_vs_k.png](results/figures/efficiency_vs_k.png)）。
 - **成员分析**：k=16 的成员正确性/残差相关较高（Adult 约 0.88，Covertype 约 0.81，California 约 0.97），集成相对成员平均的提升较小；这与“成员高度相似、集成收益有限”的解释一致（见
@@ -197,7 +199,7 @@ member_analysis、calibration、error_analysis）。实际生成的逐样本预�
 ## 项目状态
 
 - 已完成：三个数据集准备、工程代码、93 次课程规模实验、汇总表与图、论文式报告（DOCX/PDF）和答辩 PPT。
-- 最终提交版本：tag `v1.0.0`；实验运行对应版本：tag `v0.2.1`。
+- 最终提交版本：tag `v1.1.0`；实验运行对应版本：tag `v0.2.1`。
 - GitHub 远程仓库、PR 与原创贡献记录需由提交者补充；本地仓库已用 feature 分支提交并合并。
 
 ## 报告与答辩材料
