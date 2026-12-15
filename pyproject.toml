@@ -56,6 +56,11 @@ extend-exclude = [
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.per-file-ignores]
+# Report/PPT builders contain long Chinese prose strings for layout.
+"scripts/build_report.py" = ["E501"]
+"scripts/build_ppt.py" = ["E501"]
+
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --strict-config"
 testpaths = ["tests"]
