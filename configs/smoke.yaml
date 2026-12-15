@@ -1,0 +1,58 @@
+project:
+  name: tabm-course-project
+  version: 0.1.0
+
+seed: 42
+split_seed: 42
+seeds: [0]
+device: cpu
+num_threads: 2
+
+paths:
+  data: data
+  results: results_smoke
+  artifacts: artifacts_smoke
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed_smoke
+  splits_dir: data/splits_smoke
+  cache_dir: data/cache
+
+datasets:
+  adult:
+    openml_id: 1590
+    loader: openml
+    task_type: binclass
+    target_column: class
+    n_classes: 2
+    max_epochs: 2
+    batch_size: 256
+    patience: 1
+
+training:
+  lr: 0.002
+  weight_decay: 0.0003
+  dropout: 0.1
+  n_blocks: 1
+  d_block: 32
+  grad_clip: 1.0
+  share_training_batches: true
+  amp: false
+  num_embeddings: null
+
+models:
+  tabm:
+    ks: [1, 2]
+  hgb:
+    max_iter: 10
+    learning_rate: 0.1
+    max_leaf_nodes: 15
+    early_stopping: false
+  dummy: {}
+
+run:
+  save_checkpoint: false
+  save_member_predictions_k: 2
+  eval_batch_size: 1024
+  run_baselines: [mlp, hgb, dummy]

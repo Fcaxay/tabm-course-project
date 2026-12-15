@@ -1,0 +1,144 @@
+{
+  "best_epoch": 18,
+  "cat_cardinalities": [],
+  "dataset": "covertype",
+  "device": "cpu",
+  "epochs_run": 20,
+  "history": [
+    {
+      "epoch": 0.0,
+      "train_loss": 1.0065262901169407,
+      "val_score": 0.6492039586919105
+    },
+    {
+      "epoch": 1.0,
+      "train_loss": 0.7529742991706936,
+      "val_score": 0.685025817555938
+    },
+    {
+      "epoch": 2.0,
+      "train_loss": 0.7267609040316428,
+      "val_score": 0.7044965576592083
+    },
+    {
+      "epoch": 3.0,
+      "train_loss": 0.6849511294221824,
+      "val_score": 0.7096600688468159
+    },
+    {
+      "epoch": 4.0,
+      "train_loss": 0.66594098658147,
+      "val_score": 0.7183734939759037
+    },
+    {
+      "epoch": 5.0,
+      "train_loss": 0.6522752789294926,
+      "val_score": 0.7256884681583476
+    },
+    {
+      "epoch": 6.0,
+      "train_loss": 0.6426112090112164,
+      "val_score": 0.7237521514629949
+    },
+    {
+      "epoch": 7.0,
+      "train_loss": 0.6291355555312576,
+      "val_score": 0.725473321858864
+    },
+    {
+      "epoch": 8.0,
+      "train_loss": 0.6208105899426818,
+      "val_score": 0.7265490533562823
+    },
+    {
+      "epoch": 9.0,
+      "train_loss": 0.6153458905009734,
+      "val_score": 0.7354776247848537
+    },
+    {
+      "epoch": 10.0,
+      "train_loss": 0.6027923714721568,
+      "val_score": 0.7365533562822719
+    },
+    {
+      "epoch": 11.0,
+      "train_loss": 0.6007125996237951,
+      "val_score": 0.7371987951807228
+    },
+    {
+      "epoch": 12.0,
+      "train_loss": 0.591447050694671,
+      "val_score": 0.7462349397590361
+    },
+    {
+      "epoch": 13.0,
+      "train_loss": 0.5822025968232419,
+      "val_score": 0.7497848537005164
+    },
+    {
+      "epoch": 14.0,
+      "train_loss": 0.5773173184627702,
+      "val_score": 0.7369836488812392
+    },
+    {
+      "epoch": 15.0,
+      "train_loss": 0.5762651086699897,
+      "val_score": 0.7462349397590361
+    },
+    {
+      "epoch": 16.0,
+      "train_loss": 0.5740004678626023,
+      "val_score": 0.7389199655765921
+    },
+    {
+      "epoch": 17.0,
+      "train_loss": 0.5709297103795409,
+      "val_score": 0.7511833046471601
+    },
+    {
+      "epoch": 18.0,
+      "train_loss": 0.558057149037585,
+      "val_score": 0.7573149741824441
+    },
+    {
+      "epoch": 19.0,
+      "train_loss": 0.5565435751035985,
+      "val_score": 0.7549483648881239
+    }
+  ],
+  "inference_time_per_sample_ms": 0.0005164668726204293,
+  "inference_time_s": 0.06001499999911175,
+  "k": 1,
+  "label_mean": 0.0,
+  "label_std": 1.0,
+  "member_analysis": null,
+  "model": "mlp",
+  "n_classes": 7,
+  "n_iter": null,
+  "n_num_features": 54,
+  "n_params": 24455,
+  "n_test": 116203,
+  "n_train": 37186,
+  "n_val": 9296,
+  "peak_memory_mb": 489.19921875,
+  "run_id": "mlp_s0",
+  "seed": 0,
+  "source": "https://www.openml.org/d/1596",
+  "split_seed": 42,
+  "task_type": "multiclass",
+  "test_metrics": {
+    "accuracy": 0.7625448568453482,
+    "ece_15": 0.005041961634747131,
+    "log_loss": 0.5461855999571426,
+    "macro_f1": 0.6001229760157234,
+    "roc_auc": 0.9553265381512076
+  },
+  "train_time_s": 4.338336900000286,
+  "val_metrics": {
+    "accuracy": 0.7573149741824441,
+    "ece_15": 0.00815386564638317,
+    "log_loss": 0.5538248554841937,
+    "macro_f1": 0.6063632339677655,
+    "roc_auc": 0.9542091195367739
+  }
+}

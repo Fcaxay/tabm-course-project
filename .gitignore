@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# Environments and tools
+.venv/
+.pyshim/
+.tmp/
+.pip-cache/
+.mplconfig/
+wheelhouse/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data
+data/raw/
+data/processed/
+data/cache/
+data/processed_smoke/
+data/splits_smoke/
+
+# Outputs / derivatives
+outputs/
+artifacts/
+artifacts_bench/
+artifacts_smoke/
+results_bench/
+results_bench_cover/
+results_smoke/
+results/raw/**/*.pt
+results/raw/**/*.pth
+results/raw/**/*.ckpt
+results/raw/**/*.npz
+*.pt
+*.pth
+*.ckpt
+
+# Notebook
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

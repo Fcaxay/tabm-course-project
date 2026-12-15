@@ -1,0 +1,52 @@
+{
+  "best_epoch": null,
+  "cat_cardinalities": [
+    10,
+    17,
+    8,
+    16,
+    7,
+    6,
+    3,
+    43
+  ],
+  "dataset": "adult",
+  "device": "cpu",
+  "epochs_run": null,
+  "history": [],
+  "inference_time_per_sample_ms": 0.0282963353464974,
+  "inference_time_s": 0.2764268999999331,
+  "k": 1,
+  "label_mean": 0.0,
+  "label_std": 1.0,
+  "member_analysis": null,
+  "model": "hgb",
+  "n_classes": 2,
+  "n_iter": 119,
+  "n_num_features": 6,
+  "n_params": null,
+  "n_test": 9769,
+  "n_train": 31258,
+  "n_val": 7815,
+  "peak_memory_mb": 484.765625,
+  "run_id": "hgb_s3",
+  "seed": 3,
+  "source": "https://www.openml.org/d/1590",
+  "split_seed": 42,
+  "task_type": "binclass",
+  "test_metrics": {
+    "accuracy": 0.8746033370867028,
+    "ece_15": 0.00800943155830109,
+    "log_loss": 0.2767795152623249,
+    "macro_f1": 0.8162857640033071,
+    "roc_auc": 0.9280289412523934
+  },
+  "train_time_s": 2.8331185999995796,
+  "val_metrics": {
+    "accuracy": 0.8747280870121561,
+    "ece_15": 0.00825119954939805,
+    "log_loss": 0.2740647816338792,
+    "macro_f1": 0.8169737782469193,
+    "roc_auc": 0.9291601264712628
+  }
+}

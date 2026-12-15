@@ -1,0 +1,39 @@
+{
+  "best_epoch": null,
+  "cat_cardinalities": [],
+  "dataset": "california",
+  "device": "cpu",
+  "epochs_run": null,
+  "history": [],
+  "inference_time_per_sample_ms": 9.326550019794423e-06,
+  "inference_time_s": 3.849999848171137e-05,
+  "k": 1,
+  "label_mean": 206691.734375,
+  "label_std": 115145.4296875,
+  "member_analysis": null,
+  "model": "dummy",
+  "n_classes": null,
+  "n_iter": null,
+  "n_num_features": 8,
+  "n_params": null,
+  "n_test": 4128,
+  "n_train": 13209,
+  "n_val": 3303,
+  "peak_memory_mb": null,
+  "run_id": "dummy_s0",
+  "seed": 0,
+  "source": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html",
+  "split_seed": 42,
+  "task_type": "regression",
+  "test_metrics": {
+    "mae": 90506.46296019979,
+    "r2": -0.00010832297613516673,
+    "rmse": 114479.2961911182
+  },
+  "train_time_s": 0.004648499998438638,
+  "val_metrics": {
+    "mae": 92576.88872879015,
+    "r2": -0.00045812765852049075,
+    "rmse": 117499.79071738705
+  }
+}

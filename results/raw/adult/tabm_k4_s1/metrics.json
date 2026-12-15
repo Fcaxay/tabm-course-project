@@ -1,0 +1,168 @@
+{
+  "best_epoch": 11,
+  "cat_cardinalities": [
+    10,
+    17,
+    8,
+    16,
+    7,
+    6,
+    3,
+    43
+  ],
+  "dataset": "adult",
+  "device": "cpu",
+  "epochs_run": 21,
+  "history": [
+    {
+      "epoch": 0.0,
+      "train_loss": 0.40473955584980414,
+      "val_score": 0.9023207386785282
+    },
+    {
+      "epoch": 1.0,
+      "train_loss": 0.3323105758810327,
+      "val_score": 0.9063823012192873
+    },
+    {
+      "epoch": 2.0,
+      "train_loss": 0.3250849904511924,
+      "val_score": 0.9085888019861206
+    },
+    {
+      "epoch": 3.0,
+      "train_loss": 0.32088342909277784,
+      "val_score": 0.9093854090301922
+    },
+    {
+      "epoch": 4.0,
+      "train_loss": 0.31851696179973177,
+      "val_score": 0.9103527432840252
+    },
+    {
+      "epoch": 5.0,
+      "train_loss": 0.3157219203246579,
+      "val_score": 0.9121623797466077
+    },
+    {
+      "epoch": 6.0,
+      "train_loss": 0.3119761725920192,
+      "val_score": 0.913090675218019
+    },
+    {
+      "epoch": 7.0,
+      "train_loss": 0.30939955964100035,
+      "val_score": 0.9125236234106764
+    },
+    {
+      "epoch": 8.0,
+      "train_loss": 0.3065869484335838,
+      "val_score": 0.9150490908191398
+    },
+    {
+      "epoch": 9.0,
+      "train_loss": 0.3047451682184272,
+      "val_score": 0.9160175044863117
+    },
+    {
+      "epoch": 10.0,
+      "train_loss": 0.30269236377744835,
+      "val_score": 0.9145016483541196
+    },
+    {
+      "epoch": 11.0,
+      "train_loss": 0.3022684362454243,
+      "val_score": 0.9165683650935716
+    },
+    {
+      "epoch": 12.0,
+      "train_loss": 0.29955250611345813,
+      "val_score": 0.9163576096391611
+    },
+    {
+      "epoch": 13.0,
+      "train_loss": 0.2998319741957506,
+      "val_score": 0.9157087922714006
+    },
+    {
+      "epoch": 14.0,
+      "train_loss": 0.29862944258633073,
+      "val_score": 0.9157870497384671
+    },
+    {
+      "epoch": 15.0,
+      "train_loss": 0.29740605941278875,
+      "val_score": 0.9164574553730048
+    },
+    {
+      "epoch": 16.0,
+      "train_loss": 0.2964455315461733,
+      "val_score": 0.9163755998614752
+    },
+    {
+      "epoch": 17.0,
+      "train_loss": 0.2953236490284018,
+      "val_score": 0.916079480802184
+    },
+    {
+      "epoch": 18.0,
+      "train_loss": 0.2943816168398338,
+      "val_score": 0.9148967136361387
+    },
+    {
+      "epoch": 19.0,
+      "train_loss": 0.2937358600258545,
+      "val_score": 0.9159538190993196
+    },
+    {
+      "epoch": 20.0,
+      "train_loss": 0.29196346411168655,
+      "val_score": 0.91609414283337
+    }
+  ],
+  "inference_time_per_sample_ms": 0.003968133892810387,
+  "inference_time_s": 0.03876469999886467,
+  "k": 4,
+  "label_mean": 0.0,
+  "label_std": 1.0,
+  "member_analysis": {
+    "ensemble_accuracy": 0.8597604667826799,
+    "ensemble_macro_f1": 0.7982199978603091,
+    "mean_pairwise_disagreement": 0.025130514894052616,
+    "mean_pairwise_error_correlation": 0.8974210617010105,
+    "mean_probability_variance": 0.0012517645991323078,
+    "member_accuracy_mean": 0.8580458593510083,
+    "member_accuracy_std": 0.004546015087682816,
+    "member_macro_f1_mean": 0.7954123349587612,
+    "member_macro_f1_std": 0.007093170903117674
+  },
+  "model": "tabm",
+  "n_classes": 2,
+  "n_iter": null,
+  "n_num_features": 6,
+  "n_params": 35288,
+  "n_test": 9769,
+  "n_train": 31258,
+  "n_val": 7815,
+  "peak_memory_mb": 488.37109375,
+  "run_id": "tabm_k4_s1",
+  "seed": 1,
+  "source": "https://www.openml.org/d/1590",
+  "split_seed": 42,
+  "task_type": "binclass",
+  "test_metrics": {
+    "accuracy": 0.8597604667826799,
+    "ece_15": 0.005866802922051916,
+    "log_loss": 0.3047083132872639,
+    "macro_f1": 0.7982199978603091,
+    "roc_auc": 0.9146470885439457
+  },
+  "train_time_s": 18.698979099997814,
+  "val_metrics": {
+    "accuracy": 0.8619321817018554,
+    "ece_15": 0.005637063271880859,
+    "log_loss": 0.30118449021977545,
+    "macro_f1": 0.8028570212181575,
+    "roc_auc": 0.9165683650935716
+  }
+}

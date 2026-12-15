@@ -1,0 +1,109 @@
+{
+  "config": {
+    "data": {
+      "cache_dir": "data/cache",
+      "processed_dir": "data/processed",
+      "raw_dir": "data/raw",
+      "splits_dir": "data/splits"
+    },
+    "datasets": {
+      "adult": {
+        "batch_size": 512,
+        "loader": "openml",
+        "max_epochs": 40,
+        "n_classes": 2,
+        "openml_id": 1590,
+        "patience": 8,
+        "target_column": "class",
+        "task_type": "binclass"
+      },
+      "california": {
+        "batch_size": 512,
+        "loader": "sklearn_california_housing",
+        "max_epochs": 60,
+        "patience": 8,
+        "target_column": "MedHouseVal",
+        "task_type": "regression"
+      },
+      "covertype": {
+        "batch_size": 1024,
+        "loader": "openml",
+        "max_epochs": 20,
+        "n_classes": 7,
+        "openml_id": 1596,
+        "patience": 5,
+        "target_column": "class",
+        "task_type": "multiclass",
+        "train_subsample_fraction": 0.1,
+        "val_subsample_fraction": 0.1
+      }
+    },
+    "device": "auto",
+    "models": {
+      "dummy": {},
+      "hgb": {
+        "early_stopping": true,
+        "learning_rate": 0.1,
+        "max_iter": 300,
+        "max_leaf_nodes": 31,
+        "n_iter_no_change": 16,
+        "validation_fraction": 0.1
+      },
+      "tabm": {
+        "ks": [
+          1,
+          4,
+          8,
+          16
+        ]
+      }
+    },
+    "num_threads": 4,
+    "paths": {
+      "artifacts": "artifacts",
+      "data": "data",
+      "results": "results"
+    },
+    "project": {
+      "name": "tabm-course-project",
+      "version": "0.1.0"
+    },
+    "run": {
+      "eval_batch_size": 8192,
+      "run_baselines": [
+        "mlp",
+        "hgb",
+        "dummy"
+      ],
+      "save_checkpoint": true,
+      "save_member_predictions_k": 16
+    },
+    "seed": 42,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "split_seed": 42,
+    "training": {
+      "amp": false,
+      "d_block": 128,
+      "dropout": 0.1,
+      "grad_clip": 1.0,
+      "lr": 0.002,
+      "n_blocks": 2,
+      "num_embeddings": null,
+      "share_training_batches": true,
+      "weight_decay": 0.0003
+    }
+  },
+  "run": {
+    "dataset": "adult",
+    "k": 16,
+    "model": "tabm",
+    "run_id": "tabm_k16_s4",
+    "seed": 4
+  }
+}

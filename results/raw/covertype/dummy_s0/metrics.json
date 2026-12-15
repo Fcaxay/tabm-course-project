@@ -1,0 +1,43 @@
+{
+  "best_epoch": null,
+  "cat_cardinalities": [],
+  "dataset": "covertype",
+  "device": "cpu",
+  "epochs_run": null,
+  "history": [],
+  "inference_time_per_sample_ms": 4.368906138479331e-05,
+  "inference_time_s": 0.005076800000097137,
+  "k": 1,
+  "label_mean": 0.0,
+  "label_std": 1.0,
+  "member_analysis": null,
+  "model": "dummy",
+  "n_classes": 7,
+  "n_iter": null,
+  "n_num_features": 54,
+  "n_params": null,
+  "n_test": 116203,
+  "n_train": 37186,
+  "n_val": 9296,
+  "peak_memory_mb": null,
+  "run_id": "dummy_s0",
+  "seed": 0,
+  "source": "https://www.openml.org/d/1596",
+  "split_seed": 42,
+  "task_type": "multiclass",
+  "test_metrics": {
+    "accuracy": 0.48760359026875383,
+    "ece_15": 2.762081788515447e-05,
+    "log_loss": 1.2051477123537113,
+    "macro_f1": 0.09365083038028243,
+    "roc_auc": 0.5
+  },
+  "train_time_s": 0.005302900000970112,
+  "val_metrics": {
+    "accuracy": 0.48762908777969016,
+    "ece_15": 5.311832882137768e-05,
+    "log_loss": 1.2052006763998844,
+    "macro_f1": 0.09365412228959846,
+    "roc_auc": 0.5
+  }
+}

@@ -1,0 +1,78 @@
+project:
+  name: tabm-course-project
+  version: 0.1.0
+
+seed: 42
+split_seed: 42
+seeds: [0, 1, 2, 3, 4]
+device: auto
+num_threads: 4
+
+paths:
+  data: data
+  results: results
+  artifacts: artifacts
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  splits_dir: data/splits
+  cache_dir: data/cache
+
+datasets:
+  adult:
+    openml_id: 1590
+    loader: openml
+    task_type: binclass
+    target_column: class
+    n_classes: 2
+    max_epochs: 40
+    batch_size: 512
+    patience: 8
+  covertype:
+    openml_id: 1596
+    loader: openml
+    task_type: multiclass
+    target_column: class
+    n_classes: 7
+    max_epochs: 20
+    batch_size: 1024
+    patience: 5
+    train_subsample_fraction: 0.1
+    val_subsample_fraction: 0.1
+  california:
+    loader: sklearn_california_housing
+    task_type: regression
+    target_column: MedHouseVal
+    max_epochs: 60
+    batch_size: 512
+    patience: 8
+
+training:
+  lr: 0.002
+  weight_decay: 0.0003
+  dropout: 0.1
+  n_blocks: 2
+  d_block: 128
+  grad_clip: 1.0
+  share_training_batches: true
+  amp: false
+  num_embeddings: null
+
+models:
+  tabm:
+    ks: [1, 4, 8, 16]
+  hgb:
+    max_iter: 300
+    learning_rate: 0.1
+    max_leaf_nodes: 31
+    early_stopping: true
+    validation_fraction: 0.1
+    n_iter_no_change: 16
+  dummy: {}
+
+run:
+  save_checkpoint: true
+  save_member_predictions_k: 16
+  eval_batch_size: 8192
+  run_baselines: [mlp, hgb, dummy]
