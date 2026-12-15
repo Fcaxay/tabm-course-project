@@ -53,6 +53,8 @@ tabm-course-project/
 - 本机验证环境：Windows 11，Python 3.12.14，PyTorch 2.15.0（CPU 构建），
   tabm 0.0.3，rtdl_num_embeddings 0.0.12，scikit-learn 1.10.0，numpy 2.5.5，
   pandas 3.1.2，matplotlib 3.11.2；实际 device 为 CPU。
+- 精确依赖见 [requirements.lock](requirements.lock)；硬件、线程和随机性记录见
+  [environment.md](docs/environment.md)。
 
 ### 安装
 
@@ -133,9 +135,9 @@ pytest -q
 
 | 数据集 | 主指标（方向） | MLP | HGB | TabM k=1 | TabM k=4 | TabM k=8 | TabM k=16 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Adult | ROC-AUC（越高越好） | 0.9137 | **0.9283** | 0.9137 | 0.9144 | 0.9154 | 0.9163 |
-| Covertype | Macro-F1（越高越好） | 0.6212 | **0.7062** | 0.6338 | 0.6350 | 0.6282 | 0.6101 |
-| California | RMSE（越低越好） | 51299.4 | **45296.9** | 50942.1 | 50352.4 | 50273.2 | 50415.8 |
+| Adult | ROC-AUC（越高越好） | 0.9137 ± 0.0007 | **0.9283 ± 0.0003** | 0.9137 ± 0.0005 | 0.9144 ± 0.0011 | 0.9154 ± 0.0003 | 0.9163 ± 0.0005 |
+| Covertype | Macro-F1（越高越好） | 0.6212 ± 0.0128 | **0.7062 ± 0.0199** | 0.6338 ± 0.0276 | 0.6350 ± 0.0107 | 0.6282 ± 0.0090 | 0.6101 ± 0.0175 |
+| California | RMSE（越低越好） | 51299.4 ± 285.1 | **45296.9 ± 469.4** | 50942.1 ± 291.9 | 50352.4 ± 150.9 | 50273.2 ± 260.0 | 50415.8 ± 179.5 |
 
 说明：上表每个单元格是同设置 5 个种子的均值；逐种子的标准差和更多指标（Accuracy、LogLoss、ECE、MAE、R²、训练/推理时间、参数量）见
 [main_results.csv](results/summary/main_results.csv)。
@@ -182,14 +184,22 @@ python scripts/make_figures.py --config configs/default.yaml
 - **训练预算**：AdamW，lr 2e-3，weight decay 3e-4；batch size 512（Adult/California）或 1024（Covertype）；max epochs 40 / 60 / 20，早停耐心 8 / 8 / 5。
 - 与论文的差异：未启用数值特征嵌入（`num_embeddings=None`）；固定超参数，不做逐模型大规模搜索；Covertype 训练/验证子采样；结果只用于课程规模的相对比较，不能直接等同于论文完整规模数字。
 
+## 项目状态
+
+- 已完成：三个数据集准备、工程代码、93 次课程规模实验、汇总表与图。
+- 待补：论文式报告和答辩 PPT（等待课程模板后生成）。
+- GitHub 远程仓库、PR 与原创贡献记录需由提交者补充；本地仓库已初始化并提交当前代码与结果。
+
 ## 团队分工与贡献
 
-- 姓名：`TODO`；学号：`202425310717`
-- 分工：项目搭建、数据与评测、模型与训练、实验与写作（如为组队，请在此补充）。
-- 生成式 AI 使用说明：`TODO`（按课程要求如实说明用途与人工核验方式）。
+- 学号：`202425310717`；姓名：`待填写`。
+- 当前按个人项目整理；如为小组，请在此补充成员、分工与贡献。
+- 生成式 AI 使用说明：本项目使用生成式 AI 辅助代码编写、调试、数据准备、绘图与文档整理；提交者需核验代码、结果和结论，并对正确性承担责任。
 
 ## 已知限制、许可证与第三方来源
 
 - TabM 官方实现：https://github.com/yandex-research/tabm ，Apache-2.0。
-- 数据集：Adult/Covertype 通过 OpenML，California Housing 通过 scikit-learn；引用与许可见 `data/README.md`。
+- 数据集：Adult/Covertype 对应 OpenML 1590/1596（本地网络不稳定时使用等价来源，详见
+  [`data/README.md`](data/README.md)）；California Housing 使用 StatLib 原始数据按
+  scikit-learn 的特征定义派生。
 - 本项目代码：MIT（见 `LICENSE`）。
