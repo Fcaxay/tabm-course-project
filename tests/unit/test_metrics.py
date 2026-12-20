@@ -1,3 +1,7 @@
+"""
+Implement the module.
+"""
+
 from __future__ import annotations
 
 import numpy as np
@@ -10,6 +14,9 @@ from tabm_project.metrics import (
 
 
 def test_perfect_classification_metrics() -> None:
+    """
+    Test perfect classification metrics.
+    """
     y_true = np.array([0, 1, 1, 0])
     probabilities = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 1.0], [1.0, 0.0]])
     metrics = classification_metrics(y_true, probabilities, 2)
@@ -21,6 +28,9 @@ def test_perfect_classification_metrics() -> None:
 
 
 def test_perfect_regression_metrics() -> None:
+    """
+    Test perfect regression metrics.
+    """
     y_true = np.array([1.0, 2.0, 3.0])
     metrics = regression_metrics(y_true, y_true)
     assert metrics["rmse"] == 0.0
@@ -29,6 +39,9 @@ def test_perfect_regression_metrics() -> None:
 
 
 def test_dispatch() -> None:
+    """
+    Test dispatch.
+    """
     y_true = np.array([0, 1, 0, 1])
     probabilities = np.array([[0.9, 0.1], [0.2, 0.8], [0.7, 0.3], [0.4, 0.6]])
     metrics = calculate_metrics(

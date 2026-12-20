@@ -1,4 +1,6 @@
-"""Metric definitions and member-analysis helpers."""
+"""
+Metric definitions and member-analysis helpers.
+"""
 
 from __future__ import annotations
 
@@ -10,11 +12,13 @@ import numpy as np
 def compute_ece(
     y_true: np.ndarray, probabilities: np.ndarray, n_bins: int = 15
 ) -> tuple[float, list[dict[str, float]]]:
-    """Compute expected calibration error and reliability bins.
+    """
+    Compute expected calibration error and reliability bins.
 
     Args:
         y_true: Integer labels.
-        probabilities: Per-sample class probabilities, shape ``(n, n_classes)``.
+        probabilities: Per-sample class probabilities, shape
+        ``(n, n_classes)``.
         n_bins: Number of equal-width confidence bins.
 
     Returns:
@@ -61,7 +65,8 @@ def compute_ece(
 def classification_metrics(
     y_true: np.ndarray, probabilities: np.ndarray, n_classes: int
 ) -> dict[str, float]:
-    """Compute classification metrics.
+    """
+    Compute classification metrics.
 
     Args:
         y_true: Integer labels.
@@ -108,8 +113,11 @@ def classification_metrics(
     }
 
 
-def regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
-    """Compute regression metrics.
+def regression_metrics(
+    y_true: np.ndarray, y_pred: np.ndarray
+) -> dict[str, float]:
+    """
+    Compute regression metrics.
 
     Args:
         y_true: True targets.
@@ -118,7 +126,11 @@ def regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, floa
     Returns:
         RMSE, MAE and R2.
     """
-    from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+    from sklearn.metrics import (
+        mean_absolute_error,
+        mean_squared_error,
+        r2_score,
+    )
 
     y_true = np.asarray(y_true, dtype=np.float64)
     y_pred = np.asarray(y_pred, dtype=np.float64)
@@ -137,16 +149,42 @@ def calculate_metrics(
     probabilities: np.ndarray | None,
     n_classes: int | None,
 ) -> dict[str, float]:
-    """Dispatch to classification or regression metrics."""
+    """
+    Dispatch to classification or regression metrics.
+
+    Args:
+        task_type: Input parameter.
+        y_true: Ground-truth labels or targets.
+        y_pred: Input parameter.
+        probabilities: Per-sample class probabilities.
+        n_classes: Number of classes.
+
+    Returns:
+        Dictionary of results.
+
+    Raises:
+        ValueError: Raised when the operation cannot proceed.
+    """
     if task_type == "regression":
         return regression_metrics(y_true, y_pred)
     if probabilities is None or n_classes is None:
-        raise ValueError("Classification metrics require probabilities and n_classes")
+        raise ValueError(
+            "Classification metrics require probabilities and n_classes"
+        )
     return classification_metrics(y_true, probabilities, n_classes)
 
 
 def selection_score(task_type: str, metrics: dict[str, float]) -> float:
-    """Score used for validation-based early stopping (higher is better)."""
+    """
+    Score used for validation-based early stopping (higher is better).
+
+    Args:
+        task_type: Input parameter.
+        metrics: Metrics dictionary.
+
+    Returns:
+        Computed numeric value.
+    """
     if task_type == "regression":
         return -metrics["rmse"]
     if task_type == "binclass":
@@ -157,7 +195,8 @@ def selection_score(task_type: str, metrics: dict[str, float]) -> float:
 def member_analysis_classification(
     y_true: np.ndarray, member_probabilities: np.ndarray
 ) -> dict[str, Any]:
-    """Summarize member behaviours for a TabM ensemble.
+    """
+    Summarize member behaviours for a TabM ensemble.
 
     Args:
         y_true: Integer labels.
@@ -176,7 +215,9 @@ def member_analysis_classification(
     for member in range(k):
         predictions = probs[:, member, :].argmax(axis=1)
         member_accuracy.append(float(accuracy_score(y_true, predictions)))
-        member_macro_f1.append(float(f1_score(y_true, predictions, average="macro")))
+        member_macro_f1.append(
+            float(f1_score(y_true, predictions, average="macro"))
+        )
     ensemble_probs = probs.mean(axis=1)
     ensemble_pred = ensemble_probs.argmax(axis=1)
     correct = np.stack(
@@ -200,11 +241,17 @@ def member_analysis_classification(
     variance = float(np.mean(np.var(probs, axis=1)))
     return {
         "member_accuracy_mean": float(np.mean(member_accuracy)),
-        "member_accuracy_std": float(np.std(member_accuracy, ddof=1)) if k > 1 else 0.0,
+        "member_accuracy_std": (
+            float(np.std(member_accuracy, ddof=1)) if k > 1 else 0.0
+        ),
         "member_macro_f1_mean": float(np.mean(member_macro_f1)),
-        "member_macro_f1_std": float(np.std(member_macro_f1, ddof=1)) if k > 1 else 0.0,
+        "member_macro_f1_std": (
+            float(np.std(member_macro_f1, ddof=1)) if k > 1 else 0.0
+        ),
         "ensemble_accuracy": float(accuracy_score(y_true, ensemble_pred)),
-        "ensemble_macro_f1": float(f1_score(y_true, ensemble_pred, average="macro")),
+        "ensemble_macro_f1": float(
+            f1_score(y_true, ensemble_pred, average="macro")
+        ),
         "mean_pairwise_error_correlation": mean_corr,
         "mean_pairwise_disagreement": mean_disagreement,
         "mean_probability_variance": variance,
@@ -214,7 +261,8 @@ def member_analysis_classification(
 def member_analysis_regression(
     y_true: np.ndarray, member_predictions: np.ndarray
 ) -> dict[str, Any]:
-    """Summarize member behaviours for regression.
+    """
+    Summarize member behaviours for regression.
 
     Args:
         y_true: True targets.
@@ -232,7 +280,9 @@ def member_analysis_regression(
     residuals = []
     for member in range(k):
         member_pred = preds[:, member]
-        member_rmse.append(float(np.sqrt(mean_squared_error(y_true, member_pred))))
+        member_rmse.append(
+            float(np.sqrt(mean_squared_error(y_true, member_pred)))
+        )
         residuals.append(member_pred - y_true)
     residuals_array = np.stack(residuals, axis=1)
     if k > 1:
@@ -246,7 +296,9 @@ def member_analysis_regression(
     ensemble_rmse = float(np.sqrt(mean_squared_error(y_true, ensemble_pred)))
     return {
         "member_rmse_mean": float(np.mean(member_rmse)),
-        "member_rmse_std": float(np.std(member_rmse, ddof=1)) if k > 1 else 0.0,
+        "member_rmse_std": (
+            float(np.std(member_rmse, ddof=1)) if k > 1 else 0.0
+        ),
         "ensemble_rmse": ensemble_rmse,
         "mean_pairwise_residual_correlation": mean_corr,
         "mean_member_prediction_std": mean_std,

@@ -1,19 +1,23 @@
-"""Generate the key figures from aggregated results."""
+"""
+Generate the key figures from aggregated results.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import logging
 from pathlib import Path
 
 import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 from tabm_project.config import load_config
+
+matplotlib.use("Agg")
+LOGGER = logging.getLogger(__name__)
 
 PRIMARY_METRIC = {
     "adult": "test_roc_auc",
@@ -27,7 +31,19 @@ PRIMARY_LABEL = {
 }
 
 
-def _mean_std(summary: pd.DataFrame, dataset: str, model: str, k: int, metric: str):
+def _mean_std(
+    summary: pd.DataFrame, dataset: str, model: str, k: int, metric: str
+):
+    """
+    Implement the internal helper for mean std.
+
+    Args:
+        summary: Summary table.
+        dataset: Dataset name.
+        model: Model name or model object.
+        k: Number of TabM ensemble members.
+        metric: Input parameter.
+    """
     row = summary[
         (summary["dataset"] == dataset)
         & (summary["model"] == model)
@@ -35,10 +51,26 @@ def _mean_std(summary: pd.DataFrame, dataset: str, model: str, k: int, metric: s
     ]
     if row.empty:
         return float("nan"), float("nan")
-    return float(row.iloc[0][metric]), float(row.iloc[0].get(f"{metric}_std", np.nan))
+    return float(row.iloc[0][metric]), float(
+        row.iloc[0].get(f"{metric}_std", np.nan)
+    )
 
 
-def _baseline(summary: pd.DataFrame, dataset: str, model: str, metric: str) -> float:
+def _baseline(
+    summary: pd.DataFrame, dataset: str, model: str, metric: str
+) -> float:
+    """
+    Implement the internal helper for baseline.
+
+    Args:
+        summary: Summary table.
+        dataset: Dataset name.
+        model: Model name or model object.
+        metric: Input parameter.
+
+    Returns:
+        Computed numeric value.
+    """
     row = summary[
         (summary["dataset"] == dataset)
         & (summary["model"] == model)
@@ -50,12 +82,20 @@ def _baseline(summary: pd.DataFrame, dataset: str, model: str, metric: str) -> f
 
 
 def plot_performance_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
-    """Plot the primary metric against ensemble size k for all datasets."""
+    """
+    Plot the primary metric against ensemble size k for all datasets.
+
+    Args:
+        summary: Summary table.
+        figure_dir: Directory for generated figures.
+    """
     datasets = ["adult", "covertype", "california"]
     figure, axes = plt.subplots(1, 3, figsize=(15, 4))
     for axis, dataset in zip(axes, datasets, strict=True):
         metric = PRIMARY_METRIC[dataset]
-        tabm = summary[(summary["dataset"] == dataset) & (summary["model"] == "tabm")]
+        tabm = summary[
+            (summary["dataset"] == dataset) & (summary["model"] == "tabm")
+        ]
         tabm = tabm.sort_values("k")
         axis.errorbar(
             tabm["k"],
@@ -68,10 +108,14 @@ def plot_performance_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
         for baseline_model, style in [("mlp", "--"), ("hgb", ":")]:
             value = _baseline(summary, dataset, baseline_model, metric)
             if np.isfinite(value):
-                axis.axhline(value, linestyle=style, label=baseline_model.upper())
+                axis.axhline(
+                    value, linestyle=style, label=baseline_model.upper()
+                )
         axis.set_xscale("log", base=2)
         axis.set_xticks(sorted(tabm["k"].unique()))
-        axis.set_xticklabels([str(value) for value in sorted(tabm["k"].unique())])
+        axis.set_xticklabels(
+            [str(value) for value in sorted(tabm["k"].unique())]
+        )
         axis.set_title(dataset)
         axis.set_xlabel("Number of ensemble members k")
         axis.set_ylabel(PRIMARY_LABEL[dataset])
@@ -79,12 +123,21 @@ def plot_performance_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
         axis.legend(fontsize=8)
     figure.suptitle("Performance versus ensemble size (mean ± std over seeds)")
     figure.tight_layout()
-    figure.savefig(figure_dir / "performance_vs_k.png", dpi=160, bbox_inches="tight")
+    figure.savefig(
+        figure_dir / "performance_vs_k.png", dpi=160, bbox_inches="tight"
+    )
     plt.close(figure)
 
 
 def plot_efficiency_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
-    """Plot training time, inference time, parameter count and peak memory against k."""
+    """
+    Plot training time, inference time, parameter count and peak memory
+    against k.
+
+    Args:
+        summary: Summary table.
+        figure_dir: Directory for generated figures.
+    """
     datasets = ["adult", "covertype", "california"]
     metrics = [
         ("train_time_s", "Training time (s)"),
@@ -107,12 +160,20 @@ def plot_efficiency_vs_k(summary: pd.DataFrame, figure_dir: Path) -> None:
         axis.legend(fontsize=8)
     figure.suptitle("Efficiency of TabM versus k")
     figure.tight_layout()
-    figure.savefig(figure_dir / "efficiency_vs_k.png", dpi=160, bbox_inches="tight")
+    figure.savefig(
+        figure_dir / "efficiency_vs_k.png", dpi=160, bbox_inches="tight"
+    )
     plt.close(figure)
 
 
 def plot_metric_vs_params(summary: pd.DataFrame, figure_dir: Path) -> None:
-    """Plot the primary metric against trainable parameter count."""
+    """
+    Plot the primary metric against trainable parameter count.
+
+    Args:
+        summary: Summary table.
+        figure_dir: Directory for generated figures.
+    """
     datasets = ["adult", "covertype", "california"]
     figure, axes = plt.subplots(1, 3, figsize=(15, 4))
     for axis, dataset in zip(axes, datasets, strict=True):
@@ -150,14 +211,24 @@ def plot_metric_vs_params(summary: pd.DataFrame, figure_dir: Path) -> None:
         axis.legend(fontsize=8)
     figure.suptitle("Performance versus parameter count")
     figure.tight_layout()
-    figure.savefig(figure_dir / "metric_vs_params.png", dpi=160, bbox_inches="tight")
+    figure.savefig(
+        figure_dir / "metric_vs_params.png", dpi=160, bbox_inches="tight"
+    )
     plt.close(figure)
 
 
 def plot_member_analysis(results_root: Path, figure_dir: Path) -> None:
-    """Plot member-average and ensemble metrics plus member diversity."""
+    """
+    Plot member-average and ensemble metrics plus member diversity.
+
+    Args:
+        results_root: Root directory containing raw results.
+        figure_dir: Directory for generated figures.
+    """
     records = []
-    for path in sorted((results_root / "raw").glob("*/tabm_k16_s0/metrics.json")):
+    for path in sorted(
+        (results_root / "raw").glob("*/tabm_k16_s0/metrics.json")
+    ):
         records.append(json.loads(path.read_text(encoding="utf-8")))
     if not records:
         return
@@ -167,7 +238,8 @@ def plot_member_analysis(results_root: Path, figure_dir: Path) -> None:
     if classification:
         names = [r["dataset"] for r in classification]
         member_acc = [
-            r["member_analysis"]["member_accuracy_mean"] for r in classification
+            r["member_analysis"]["member_accuracy_mean"]
+            for r in classification
         ]
         ensemble_acc = [
             r["member_analysis"]["ensemble_accuracy"] for r in classification
@@ -181,14 +253,17 @@ def plot_member_analysis(results_root: Path, figure_dir: Path) -> None:
         axes[0].set_title("Member mean vs TabM ensemble (k=16)")
         axes[0].legend(fontsize=8)
         disagreement = [
-            r["member_analysis"]["mean_pairwise_disagreement"] for r in classification
+            r["member_analysis"]["mean_pairwise_disagreement"]
+            for r in classification
         ]
         correlation = [
             r["member_analysis"]["mean_pairwise_error_correlation"]
             for r in classification
         ]
         axes[1].bar(x - 0.18, disagreement, width=0.35, label="disagreement")
-        axes[1].bar(x + 0.18, correlation, width=0.35, label="error correlation")
+        axes[1].bar(
+            x + 0.18, correlation, width=0.35, label="error correlation"
+        )
         axes[1].set_xticks(x)
         axes[1].set_xticklabels(names)
         axes[1].set_title("Member diversity (classification)")
@@ -197,8 +272,12 @@ def plot_member_analysis(results_root: Path, figure_dir: Path) -> None:
         axes[1].text(0.5, 0.5, "No classification records", ha="center")
     if regression:
         names = [r["dataset"] for r in regression]
-        member_rmse = [r["member_analysis"]["member_rmse_mean"] for r in regression]
-        ensemble_rmse = [r["member_analysis"]["ensemble_rmse"] for r in regression]
+        member_rmse = [
+            r["member_analysis"]["member_rmse_mean"] for r in regression
+        ]
+        ensemble_rmse = [
+            r["member_analysis"]["ensemble_rmse"] for r in regression
+        ]
         x = np.arange(len(names))
         axes[2].bar(x - 0.18, member_rmse, width=0.35, label="member mean")
         axes[2].bar(x + 0.18, ensemble_rmse, width=0.35, label="ensemble")
@@ -210,12 +289,20 @@ def plot_member_analysis(results_root: Path, figure_dir: Path) -> None:
     else:
         axes[2].text(0.5, 0.5, "No regression records", ha="center")
     figure.tight_layout()
-    figure.savefig(figure_dir / "member_analysis.png", dpi=160, bbox_inches="tight")
+    figure.savefig(
+        figure_dir / "member_analysis.png", dpi=160, bbox_inches="tight"
+    )
     plt.close(figure)
 
 
 def plot_calibration(results_root: Path, figure_dir: Path) -> None:
-    """Plot reliability diagrams for the k=16 TabM runs."""
+    """
+    Plot reliability diagrams for the k=16 TabM runs.
+
+    Args:
+        results_root: Root directory containing raw results.
+        figure_dir: Directory for generated figures.
+    """
     datasets = []
     for name in ["adult", "covertype"]:
         path = results_root / "raw" / name / "tabm_k16_s0" / "predictions.npz"
@@ -223,7 +310,9 @@ def plot_calibration(results_root: Path, figure_dir: Path) -> None:
             datasets.append((name, path))
     if not datasets:
         return
-    figure, axes = plt.subplots(1, len(datasets), figsize=(6 * len(datasets), 5))
+    figure, axes = plt.subplots(
+        1, len(datasets), figsize=(6 * len(datasets), 5)
+    )
     if len(datasets) == 1:
         axes = [axes]
     for axis, (name, path) in zip(axes, datasets, strict=True):
@@ -235,11 +324,15 @@ def plot_calibration(results_root: Path, figure_dir: Path) -> None:
         edges = np.linspace(0, 1, 16)
         bin_conf, bin_acc = [], []
         for index in range(15):
-            mask = (confidence > edges[index]) & (confidence <= edges[index + 1])
+            mask = (confidence > edges[index]) & (
+                confidence <= edges[index + 1]
+            )
             if mask.any():
                 bin_conf.append(confidence[mask].mean())
                 bin_acc.append(correct[mask].mean())
-        axis.plot([0, 1], [0, 1], linestyle="--", color="grey", label="perfect")
+        axis.plot(
+            [0, 1], [0, 1], linestyle="--", color="grey", label="perfect"
+        )
         axis.plot(bin_conf, bin_acc, marker="o", label="TabM k=16 seed 0")
         axis.set_xlabel("Confidence")
         axis.set_ylabel("Accuracy")
@@ -248,12 +341,17 @@ def plot_calibration(results_root: Path, figure_dir: Path) -> None:
         axis.legend(fontsize=8)
     figure.suptitle("Reliability diagrams (test split)")
     figure.tight_layout()
-    figure.savefig(figure_dir / "calibration.png", dpi=160, bbox_inches="tight")
+    figure.savefig(
+        figure_dir / "calibration.png", dpi=160, bbox_inches="tight"
+    )
     plt.close(figure)
 
 
 def main() -> None:
-    """Parse CLI arguments and generate all summary figures."""
+    """
+    Parse CLI arguments and generate all summary figures.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()
@@ -268,7 +366,7 @@ def main() -> None:
     plot_metric_vs_params(summary, figure_dir)
     plot_member_analysis(results_root, figure_dir)
     plot_calibration(results_root, figure_dir)
-    print(f"Wrote figures to {figure_dir}")
+    LOGGER.info("Wrote figures to %s", figure_dir)
 
 
 if __name__ == "__main__":

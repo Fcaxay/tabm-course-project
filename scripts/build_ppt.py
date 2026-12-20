@@ -1,4 +1,6 @@
-"""Build a concise defense deck from the saved TabM results."""
+"""
+Build a concise defense deck from the saved TabM results.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
+from pptx.presentation import Presentation as PresentationType
 from pptx.slide import Slide
 from pptx.util import Inches, Pt
 
@@ -29,6 +32,16 @@ FONT = "Microsoft YaHei"
 def _set_font(
     run, size: float, *, bold: bool = False, color=NAVY, name: str = FONT
 ) -> None:
+    """
+    Implement the internal helper for set font.
+
+    Args:
+        run: Input parameter.
+        size: Input parameter.
+        bold: Input parameter.
+        color: Input parameter.
+        name: Input parameter.
+    """
     run.font.name = name
     run.font.size = Pt(size)
     run.font.bold = bold
@@ -56,7 +69,26 @@ def add_text(
     name: str = FONT,
     anchor: MSO_ANCHOR = MSO_ANCHOR.TOP,
 ) -> Any:
-    """Add a wrapped text box; newlines create separate paragraphs."""
+    """
+    Add a wrapped text box; newlines create separate paragraphs.
+
+    Args:
+        slide: Input parameter.
+        x: First value or tensor.
+        y: Second value or tensor.
+        w: Input parameter.
+        h: Input parameter.
+        text: Input parameter.
+        size: Input parameter.
+        bold: Input parameter.
+        color: Input parameter.
+        align: Input parameter.
+        name: Input parameter.
+        anchor: Input parameter.
+
+    Returns:
+        Result of the operation.
+    """
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.clear()
@@ -88,7 +120,21 @@ def add_bullets(
     space_after: float = 7,
     bullet: str = "• ",
 ) -> None:
-    """Add a bulleted text box."""
+    """
+    Add a bulleted text box.
+
+    Args:
+        slide: Input parameter.
+        x: First value or tensor.
+        y: Second value or tensor.
+        w: Input parameter.
+        h: Input parameter.
+        items: Input parameter.
+        size: Input parameter.
+        color: Input parameter.
+        space_after: Input parameter.
+        bullet: Input parameter.
+    """
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.clear()
@@ -117,7 +163,22 @@ def add_rect(
     line: RGBColor | None = None,
     radius: bool = False,
 ) -> Any:
-    """Add a filled rectangle or rounded rectangle."""
+    """
+    Add a filled rectangle or rounded rectangle.
+
+    Args:
+        slide: Input parameter.
+        x: First value or tensor.
+        y: Second value or tensor.
+        w: Input parameter.
+        h: Input parameter.
+        fill: Input parameter.
+        line: Input parameter.
+        radius: Input parameter.
+
+    Returns:
+        Result of the operation.
+    """
     shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE
     shape = slide.shapes.add_shape(
         shape_type, Inches(x), Inches(y), Inches(w), Inches(h)
@@ -147,7 +208,21 @@ def add_card(
     title_size: float = 17,
     body_size: float = 13,
 ) -> None:
-    """Add a light card with an accent bar, title and body."""
+    """
+    Add a light card with an accent bar, title and body.
+
+    Args:
+        slide: Input parameter.
+        x: First value or tensor.
+        y: Second value or tensor.
+        w: Input parameter.
+        h: Input parameter.
+        title: Input parameter.
+        body: Input parameter.
+        accent: Input parameter.
+        title_size: Input parameter.
+        body_size: Input parameter.
+    """
     add_rect(slide, x, y, w, h, LIGHT, radius=True)
     add_rect(slide, x, y, 0.08, h, accent)
     add_text(
@@ -161,13 +236,37 @@ def add_card(
         bold=True,
         color=NAVY,
     )
-    add_text(slide, x + 0.25, y + 0.65, w - 0.4, h - 0.75, body, body_size, color=DARK)
+    add_text(
+        slide,
+        x + 0.25,
+        y + 0.65,
+        w - 0.4,
+        h - 0.75,
+        body,
+        body_size,
+        color=DARK,
+    )
 
 
-def add_arrow(slide: Slide, x1: float, y1: float, x2: float, y2: float) -> None:
-    """Add a right-pointing arrow between two points."""
+def add_arrow(
+    slide: Slide, x1: float, y1: float, x2: float, y2: float
+) -> None:
+    """
+    Add a right-pointing arrow between two points.
+
+    Args:
+        slide: Input parameter.
+        x1: Input parameter.
+        y1: Input parameter.
+        x2: Input parameter.
+        y2: Input parameter.
+    """
     shape = slide.shapes.add_shape(
-        MSO_SHAPE.RIGHT_ARROW, Inches(x1), Inches(y1), Inches(x2 - x1), Inches(y2 - y1)
+        MSO_SHAPE.RIGHT_ARROW,
+        Inches(x1),
+        Inches(y1),
+        Inches(x2 - x1),
+        Inches(y2 - y1),
     )
     shape.fill.solid()
     shape.fill.fore_color.rgb = TEAL
@@ -175,7 +274,14 @@ def add_arrow(slide: Slide, x1: float, y1: float, x2: float, y2: float) -> None:
 
 
 def add_footer(slide: Slide, index: int, total: int) -> None:
-    """Add a footer and slide counter."""
+    """
+    Add a footer and slide counter.
+
+    Args:
+        slide: Input parameter.
+        index: Input parameter.
+        total: Input parameter.
+    """
     add_rect(slide, 0, 7.12, 13.333, 0.02, MID)
     add_text(
         slide,
@@ -200,8 +306,17 @@ def add_footer(slide: Slide, index: int, total: int) -> None:
     )
 
 
-def content_slide(prs: Presentation, title: str) -> Slide:
-    """Create a blank content slide with the common title and accent."""
+def content_slide(prs: PresentationType, title: str) -> Slide:
+    """
+    Create a blank content slide with the common title and accent.
+
+    Args:
+        prs: Input parameter.
+        title: Input parameter.
+
+    Returns:
+        Result of the operation.
+    """
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_rect(slide, 0, 0, 0.14, 7.5, NAVY)
     add_text(slide, 0.55, 0.28, 12.2, 0.6, title, 27, bold=True, color=NAVY)
@@ -212,6 +327,22 @@ def content_slide(prs: Presentation, title: str) -> Slide:
 def _metric(
     metrics: pd.DataFrame, dataset: str, model: str, k: int, column: str
 ) -> float:
+    """
+    Implement the internal helper for metric.
+
+    Args:
+        metrics: Metrics dictionary.
+        dataset: Dataset name.
+        model: Model name or model object.
+        k: Number of TabM ensemble members.
+        column: Input parameter.
+
+    Returns:
+        Computed numeric value.
+
+    Raises:
+        KeyError: Raised when the operation cannot proceed.
+    """
     row = metrics[
         (metrics["dataset"] == dataset)
         & (metrics["model"] == model)
@@ -223,7 +354,14 @@ def _metric(
 
 
 def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
-    """Build the nine-slide defense deck from saved metrics and figures."""
+    """
+    Build the nine-slide defense deck from saved metrics and figures.
+
+    Args:
+        metrics_csv: Input parameter.
+        figures: Input parameter.
+        output: Input parameter.
+    """
     metrics = pd.read_csv(metrics_csv)
     prs = Presentation()
     prs.slide_width = Inches(13.333)
@@ -236,9 +374,27 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_rect(slide, 0, 0, 13.333, 7.5, NAVY)
     add_rect(slide, 0.75, 0.65, 2.3, 0.42, TEAL, radius=True)
-    add_text(slide, 0.95, 0.72, 1.9, 0.25, "项目 5 · TabM", 12, bold=True, color=WHITE)
     add_text(
-        slide, 0.75, 2.05, 11.8, 1.0, "TabM 课程规模复现", 44, bold=True, color=WHITE
+        slide,
+        0.95,
+        0.72,
+        1.9,
+        0.25,
+        "项目 5 · TabM",
+        12,
+        bold=True,
+        color=WHITE,
+    )
+    add_text(
+        slide,
+        0.75,
+        2.05,
+        11.8,
+        1.0,
+        "TabM 课程规模复现",
+        44,
+        bold=True,
+        color=WHITE,
     )
     add_text(
         slide,
@@ -256,7 +412,8 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         3.78,
         11.8,
         0.4,
-        "ICLR 2025 · TabM: Advancing Tabular Deep Learning With Parameter-Efficient Ensembling",
+        "ICLR 2025 · TabM: Advancing Tabular Deep Learning With "
+        "Parameter-Efficient Ensembling",
         12,
         color=RGBColor(170, 190, 205),
     )
@@ -283,7 +440,14 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         color=RGBColor(190, 205, 215),
     )
     add_text(
-        slide, 0.78, 6.35, 5.0, 0.3, "2026 年 12 月", 12, color=RGBColor(160, 180, 195)
+        slide,
+        0.78,
+        6.35,
+        5.0,
+        0.3,
+        "2026 年 12 月",
+        12,
+        color=RGBColor(160, 180, 195),
     )
     slide.notes_slide.notes_text_frame.text = (
         "开场：说明我们选择项目5，复现ICLR 2025的TabM，并完成课程规模的"
@@ -358,9 +522,19 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
     for x, y, w, h, title, body in boxes:
         add_rect(slide, x, y, w, h, LIGHT, radius=True)
         add_text(
-            slide, x + 0.15, y + 0.18, w - 0.3, 0.35, title, 16, bold=True, color=NAVY
+            slide,
+            x + 0.15,
+            y + 0.18,
+            w - 0.3,
+            0.35,
+            title,
+            16,
+            bold=True,
+            color=NAVY,
         )
-        add_text(slide, x + 0.15, y + 0.62, w - 0.3, h - 0.7, body, 12, color=DARK)
+        add_text(
+            slide, x + 0.15, y + 0.62, w - 0.3, h - 0.7, body, 12, color=DARK
+        )
     add_arrow(slide, 3.1, 2.05, 3.55, 2.2)
     add_arrow(slide, 6.55, 2.05, 7.0, 2.2)
     add_arrow(slide, 9.9, 2.05, 10.35, 2.2)
@@ -385,7 +559,9 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         color=DARK,
     )
     add_rect(slide, 0.65, 4.55, 12.0, 1.4, LIGHT, radius=True)
-    add_text(slide, 0.9, 4.75, 11.5, 0.35, "课程规模设置", 16, bold=True, color=NAVY)
+    add_text(
+        slide, 0.9, 4.75, 11.5, 0.35, "课程规模设置", 16, bold=True, color=NAVY
+    )
     add_text(
         slide,
         0.9,
@@ -421,7 +597,9 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
     x_positions = [0.65, 4.55, 8.45]
     for (name, subtitle, body), x in zip(datasets, x_positions, strict=True):
         add_rect(slide, x, 1.35, 3.55, 2.35, LIGHT, radius=True)
-        add_text(slide, x + 0.2, 1.55, 3.1, 0.35, name, 19, bold=True, color=NAVY)
+        add_text(
+            slide, x + 0.2, 1.55, 3.1, 0.35, name, 19, bold=True, color=NAVY
+        )
         add_text(slide, x + 0.2, 1.98, 3.1, 0.35, subtitle, 12, color=TEAL)
         add_text(slide, x + 0.2, 2.45, 3.15, 0.95, body, 12, color=DARK)
     add_bullets(
@@ -433,7 +611,8 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         [
             "5 个训练种子（0–4）；固定 64/16/20 划分；验证集早停，测试集只评估一次。",
             "预处理的缺失值、分位数变换、类别映射和回归目标统计只在训练集拟合。",
-            "报告 Accuracy / Macro-F1 / ROC-AUC / LogLoss / ECE、RMSE / MAE / R²。",
+            "报告 Accuracy / Macro-F1 / ROC-AUC / LogLoss / ECE、"
+            "RMSE / MAE / R²。",
             "效率：参数量、训练时间、单样本推理时间、峰值内存；Windows 11 / CPU / PyTorch 2.15。",
         ],
         size=13.5,
@@ -482,7 +661,12 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
     ]
     for r, (label, mlp, hgb, tabm) in enumerate(values, start=1):
         digits = 1 if "RMSE" in label else 4
-        row = [label, f"{mlp:.{digits}f}", f"{hgb:.{digits}f}", f"{tabm:.{digits}f}"]
+        row = [
+            label,
+            f"{mlp:.{digits}f}",
+            f"{hgb:.{digits}f}",
+            f"{tabm:.{digits}f}",
+        ]
         for c, text in enumerate(row):
             cell = table.cell(r, c)
             cell.text = text
@@ -499,9 +683,11 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         12.0,
         2.2,
         [
-            "HGB 在三个数据集的主指标上均最强：Adult 0.9283 · Covertype 0.7062 · California 45296.9。",
+            "HGB 在三个数据集的主指标上均最强：Adult 0.9283 · "
+            "Covertype 0.7062 · California 45296.9。",
             "TabM 在 Adult 上比 MLP 高 0.0026；但 Covertype/California 上 k=16 没有优势。",
-            "测试集上 TabM 最高：Covertype k=4（Macro-F1 0.6350）；California k=8（RMSE 50273.2）。",
+            "测试集上 TabM 最高：Covertype k=4（Macro-F1 0.6350）；"
+            "California k=8（RMSE 50273.2）。",
             "指标排序会分化：Covertype 上 HGB 的 Macro-F1 更强，TabM/MLP 的 ROC-AUC 更高。",
         ],
         size=13.5,
@@ -567,7 +753,8 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         12.0,
         2.8,
         [
-            "Covertype 少数类召回低：class 4 为 0.137（HGB 0.431）、class 5 为 0.352（HGB 0.586）。",
+            "Covertype 少数类召回低：class 4 为 0.137（HGB 0.431）、"
+            "class 5 为 0.352（HGB 0.586）。",
             "California 高房价 Q4 的 RMSE 最大：TabM k=16 约 77013，HGB 约 68595。",
             "成员错误相关性高：Adult ≈ 0.88、Covertype ≈ 0.81、California ≈ 0.97。",
             "成员平均 vs 集成：Adult 准确率 0.8614 vs 0.8635，集成增益有限；成员多样性不足。",
@@ -655,7 +842,9 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
         "python scripts/make_figures.py --config configs/default.yaml\n"
         "python scripts/error_analysis.py --config configs/default.yaml"
     )
-    add_text(slide, 0.95, 1.55, 6.6, 2.7, code, 11, color=WHITE, name="Consolas")
+    add_text(
+        slide, 0.95, 1.55, 6.6, 2.7, code, 11, color=WHITE, name="Consolas"
+    )
     add_text(slide, 8.25, 1.4, 4.2, 0.4, "交付", 20, bold=True, color=NAVY)
     add_bullets(
         slide,
@@ -701,12 +890,18 @@ def build_deck(metrics_csv: Path, figures: Path, output: Path) -> None:
 
 
 def main() -> None:
-    """Parse command-line arguments and build the defense deck."""
+    """
+    Parse command-line arguments and build the defense deck.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--metrics", default=Path("results/summary/main_results.csv"), type=Path
+        "--metrics",
+        default=Path("results/summary/main_results.csv"),
+        type=Path,
     )
-    parser.add_argument("--figures", default=Path("results/figures"), type=Path)
+    parser.add_argument(
+        "--figures", default=Path("results/figures"), type=Path
+    )
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     build_deck(args.metrics, args.figures, args.output)

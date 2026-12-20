@@ -1,4 +1,6 @@
-"""Build the final course report from the cover template and saved results."""
+"""
+Build the final course report from the cover template and saved results.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 from docx import Document
+from docx.document import Document as DocumentType
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -16,6 +19,13 @@ from docx.shared import Inches, Pt
 
 
 def _set_east_asia(style, font_name: str) -> None:
+    """
+    Implement the internal helper for set east asia.
+
+    Args:
+        style: Input parameter.
+        font_name: Input parameter.
+    """
     rpr = style.element.get_or_add_rPr()
     rfonts = rpr.find(qn("w:rFonts"))
     if rfonts is None:
@@ -25,7 +35,7 @@ def _set_east_asia(style, font_name: str) -> None:
 
 
 def _add_paragraph_style(
-    document: Document,
+    document: DocumentType,
     name: str,
     *,
     size: float,
@@ -37,6 +47,21 @@ def _add_paragraph_style(
     line_spacing: float = 1.35,
     align=WD_ALIGN_PARAGRAPH.JUSTIFY,
 ):
+    """
+    Implement the internal helper for add paragraph style.
+
+    Args:
+        document: Input parameter.
+        name: Input parameter.
+        size: Input parameter.
+        bold: Input parameter.
+        east_asia: Input parameter.
+        first_indent: Input parameter.
+        space_before: Input parameter.
+        space_after: Input parameter.
+        line_spacing: Input parameter.
+        align: Input parameter.
+    """
     style = document.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
     style.base_style = document.styles["Normal"]
     style.font.name = "Times New Roman"
@@ -53,6 +78,13 @@ def _add_paragraph_style(
 
 
 def _set_cell_text(cell, text: str) -> None:
+    """
+    Implement the internal helper for set cell text.
+
+    Args:
+        cell: Input parameter.
+        text: Input parameter.
+    """
     paragraph = cell.paragraphs[0]
     runs = list(paragraph.runs)
     if runs:
@@ -64,6 +96,13 @@ def _set_cell_text(cell, text: str) -> None:
 
 
 def _shade_cell(cell, fill: str) -> None:
+    """
+    Implement the internal helper for shade cell.
+
+    Args:
+        cell: Input parameter.
+        fill: Input parameter.
+    """
     tc_pr = cell._tc.get_or_add_tcPr()
     shading = OxmlElement("w:shd")
     shading.set(qn("w:fill"), fill)
@@ -71,6 +110,12 @@ def _shade_cell(cell, fill: str) -> None:
 
 
 def _repeat_header(row) -> None:
+    """
+    Implement the internal helper for repeat header.
+
+    Args:
+        row: Input parameter.
+    """
     tr_pr = row._tr.get_or_add_trPr()
     header = OxmlElement("w:tblHeader")
     header.set(qn("w:val"), "true")
@@ -78,6 +123,17 @@ def _repeat_header(row) -> None:
 
 
 def _format(mean: float, std: float, digits: int) -> str:
+    """
+    Implement the internal helper for format.
+
+    Args:
+        mean: Input parameter.
+        std: Input parameter.
+        digits: Input parameter.
+
+    Returns:
+        String result.
+    """
     if pd.isna(mean):
         return "-"
     if pd.isna(std) or std == 0:
@@ -86,12 +142,22 @@ def _format(mean: float, std: float, digits: int) -> str:
 
 
 def _add_table(
-    document: Document,
+    document: DocumentType,
     rows: list[tuple[str, str, str, str]],
     header: list[str],
     caption: str,
     note: str | None = None,
 ) -> None:
+    """
+    Implement the internal helper for add table.
+
+    Args:
+        document: Input parameter.
+        rows: Input parameter.
+        header: Input parameter.
+        caption: Input parameter.
+        note: Input parameter.
+    """
     cap = document.add_paragraph(style="ReportCaption")
     cap.add_run(caption)
     cap.paragraph_format.keep_with_next = True
@@ -136,8 +202,17 @@ def _add_table(
 
 
 def _add_figure(
-    document: Document, path: Path, caption: str, width: float = 6.2
+    document: DocumentType, path: Path, caption: str, width: float = 6.2
 ) -> None:
+    """
+    Implement the internal helper for add figure.
+
+    Args:
+        document: Input parameter.
+        path: Filesystem path.
+        caption: Input parameter.
+        width: Input parameter.
+    """
     document.add_picture(str(path), width=Inches(width))
     document.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
     document.paragraphs[-1].paragraph_format.keep_with_next = True
@@ -145,16 +220,46 @@ def _add_figure(
     cap.add_run(caption)
 
 
-def _add_body(document: Document, text: str) -> None:
+def _add_body(document: DocumentType, text: str) -> None:
+    """
+    Implement the internal helper for add body.
+
+    Args:
+        document: Input parameter.
+        text: Input parameter.
+    """
     document.add_paragraph(text, style="ReportBody")
 
 
-def _add_heading(document: Document, text: str, level: int = 1) -> None:
+def _add_heading(document: DocumentType, text: str, level: int = 1) -> None:
+    """
+    Implement the internal helper for add heading.
+
+    Args:
+        document: Input parameter.
+        text: Input parameter.
+        level: Input parameter.
+    """
     style = "ReportHeading1" if level == 1 else "ReportHeading2"
     document.add_paragraph(text, style=style)
 
 
 def _row(metrics: pd.DataFrame, dataset: str, model: str, k: int) -> pd.Series:
+    """
+    Implement the internal helper for row.
+
+    Args:
+        metrics: Metrics dictionary.
+        dataset: Dataset name.
+        model: Model name or model object.
+        k: Number of TabM ensemble members.
+
+    Returns:
+        Result of the operation.
+
+    Raises:
+        KeyError: Raised when the operation cannot proceed.
+    """
     match = metrics[
         (metrics["dataset"] == dataset)
         & (metrics["model"] == model)
@@ -166,6 +271,12 @@ def _row(metrics: pd.DataFrame, dataset: str, model: str, k: int) -> pd.Series:
 
 
 def _model_specs() -> list[tuple[str, str, int]]:
+    """
+    Implement the internal helper for model specs.
+
+    Returns:
+        List of results.
+    """
     return [
         ("MLP", "mlp", 1),
         ("HGB", "hgb", 1),
@@ -180,15 +291,24 @@ def _model_specs() -> list[tuple[str, str, int]]:
 def build_report(
     template: Path, metrics_csv: Path, output: Path, figures_dir: Path
 ) -> None:
-    """Build the final DOCX from the cover template and saved results."""
+    """
+    Build the final DOCX from the cover template and saved results.
+
+    Args:
+        template: Input parameter.
+        metrics_csv: Input parameter.
+        output: Input parameter.
+        figures_dir: Input parameter.
+    """
     metrics = pd.read_csv(metrics_csv)
     document = Document(str(template))
 
-    # Keep the planted cover art and typography; replace only the placeholder text.
+    # Keep the planted cover art and typography; replace only the
+    # placeholder text.
     cover_table = document.tables[0]
     title = (
-        "《TabM: Advancing Tabular Deep Learning With Parameter-Efficient Ensembling》"
-        "论文复现报告"
+        "《TabM: Advancing Tabular Deep Learning With "
+        "Parameter-Efficient Ensembling》论文复现报告"
     )
     _set_cell_text(cover_table.rows[0].cells[1], title)
     title_run = cover_table.rows[0].cells[1].paragraphs[0].runs[0]
@@ -198,7 +318,8 @@ def build_report(
     _set_cell_text(cover_table.rows[2].cells[1], "202425310718-夏文轶")
     _set_cell_text(cover_table.rows[3].cells[1], "24计算机科学与技术7班")
 
-    # A4 report margins are already set by the cover template (about 2 cm).
+    # A4 report margins are already set by the cover template
+    # (about 2 cm).
     _add_paragraph_style(
         document,
         "ReportBody",
@@ -390,11 +511,13 @@ def build_report(
         document,
         "HGB 在三个数据集的主指标上均最强：Adult 的 ROC-AUC 为 0.9283，Covertype 的 "
         "Macro-F1 为 0.7062，California 的 RMSE 为 45296.9。普通 MLP 与 TabM 的差距较小。"
-        "在 Adult 上，TabM k=16 的 ROC-AUC 为 0.9163，比 MLP 的 0.9137 高 0.0026，Macro-F1"
+        "在 Adult 上，TabM k=16 的 ROC-AUC 为 0.9163，比 MLP 的 "
+        "0.9137 高 0.0026，Macro-F1"
         "也略高；在 Covertype 上，TabM k=4 的 Macro-F1 为 0.6350，"
         "是 TabM 在测试集上的最高结果，但"
-        "k=16 降至 0.6101；在 California 上，TabM k=8 的 RMSE 为 50273.2，k=16 为 50415.8。"
-        "Covertype 上 HGB 的 Accuracy/Macro-F1 更强，而 TabM/MLP 的 ROC-AUC 更高（TabM k=1 "
+        "k=16 降至 0.6101；在 California 上，TabM k=8 的 RMSE 为 "
+        "50273.2，k=16 为 50415.8。Covertype 上 HGB 的 "
+        "Accuracy/Macro-F1 更强，而 TabM/MLP 的 ROC-AUC 更高（TabM k=1 "
         "为 0.9591），说明不同指标对模型的排序不同。Dummy 基线接近随机或均值预测，明显弱于"
         "其他模型。文中的“最高”只是测试集结果描述；早停和模型选择只使用验证集，测试集不参与"
         "调参或选模。",
@@ -473,17 +596,18 @@ def build_report(
     references = [
         "[1] Gorishniy Y, et al. TabM: Advancing Tabular Deep Learning With "
         "Parameter-Efficient Ensembling. ICLR 2025. arXiv:2410.24210.",
-        "[2] Yandex Research. TabM official code. https://github.com/yandex-research/tabm",
-        "[3] Becker B, Kohavi R. Adult dataset. UCI Machine Learning Repository; "
-        "OpenML dataset 1590.",
-        "[4] Blackard J, Dean D. Covertype dataset. UCI Machine Learning Repository; "
-        "OpenML dataset 1596.",
-        "[5] Pace R K, Barry R. Sparse Spatial Autoregressions. Statistics & Probability "
-        "Letters, 1997. (California Housing)",
-        "[6] Friedman J H. Greedy Function Approximation: A Gradient Boosting Machine. "
-        "Annals of Statistics, 2001.",
-        "[7] scikit-learn developers. HistGradientBoostingClassifier / Regressor "
-        "documentation. https://scikit-learn.org",
+        "[2] Yandex Research. TabM official code. "
+        "https://github.com/yandex-research/tabm",
+        "[3] Becker B, Kohavi R. Adult dataset. UCI Machine Learning "
+        "Repository; OpenML dataset 1590.",
+        "[4] Blackard J, Dean D. Covertype dataset. UCI Machine Learning "
+        "Repository; OpenML dataset 1596.",
+        "[5] Pace R K, Barry R. Sparse Spatial Autoregressions. Statistics & "
+        "Probability Letters, 1997. (California Housing)",
+        "[6] Friedman J H. Greedy Function Approximation: A Gradient Boosting "
+        "Machine. Annals of Statistics, 2001.",
+        "[7] scikit-learn developers. HistGradientBoostingClassifier / "
+        "Regressor documentation. https://scikit-learn.org",
     ]
     for reference in references:
         paragraph = document.add_paragraph(reference, style="ReportBody")
@@ -530,13 +654,19 @@ def build_report(
 
 
 def main() -> None:
-    """Parse CLI arguments and build the report."""
+    """
+    Parse CLI arguments and build the report.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--template", required=True, type=Path)
     parser.add_argument(
-        "--metrics", default=Path("results/summary/main_results.csv"), type=Path
+        "--metrics",
+        default=Path("results/summary/main_results.csv"),
+        type=Path,
     )
-    parser.add_argument("--figures", default=Path("results/figures"), type=Path)
+    parser.add_argument(
+        "--figures", default=Path("results/figures"), type=Path
+    )
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     build_report(args.template, args.metrics, args.output, args.figures)

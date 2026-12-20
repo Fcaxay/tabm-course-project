@@ -1,9 +1,16 @@
+"""
+Implement the module.
+"""
+
 from __future__ import annotations
 
 from tabm_project.cli import build_parser
 
 
 def test_run_arguments_parse() -> None:
+    """
+    Test run arguments parse.
+    """
     args = build_parser().parse_args(
         [
             "run",
@@ -27,8 +34,17 @@ def test_run_arguments_parse() -> None:
 
 
 def test_run_all_arguments_parse() -> None:
+    """
+    Test run all arguments parse.
+    """
     args = build_parser().parse_args(
-        ["run-all", "--config", "configs/default.yaml", "--datasets", "adult,covertype"]
+        [
+            "run-all",
+            "--config",
+            "configs/default.yaml",
+            "--datasets",
+            "adult,covertype",
+        ]
     )
     assert args.command == "run-all"
     assert args.datasets == "adult,covertype"

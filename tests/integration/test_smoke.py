@@ -1,3 +1,7 @@
+"""
+Implement the module.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,6 +15,12 @@ from tabm_project.train import train_torch_model
 
 
 def _smoke_data(tmp_path: Path):
+    """
+    Implement the internal helper for smoke data.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     rng = np.random.default_rng(0)
     n = 200
     frame = pd.DataFrame(
@@ -33,6 +43,12 @@ def _smoke_data(tmp_path: Path):
 
 
 def test_smoke_training_runs(tmp_path: Path) -> None:
+    """
+    Test smoke training runs.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     data = _smoke_data(tmp_path)
     dataset_cfg = {"max_epochs": 2, "batch_size": 32, "patience": 1}
     training_cfg = {
