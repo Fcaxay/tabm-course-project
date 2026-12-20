@@ -1,15 +1,16 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "tabm-course-project"
-version = "0.1.0"
+version = "1.1.0"
 description = "Course-scale reproduction of TabM (ICLR 2025) on tabular benchmarks"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-license = { file = "LICENSE" }
-authors = [{ name = "Course Project" }]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "吴浩骏" }, { name = "夏文轶" }]
 dependencies = [
   "numpy>=1.26",
   "pandas>=2.2",
@@ -28,6 +29,14 @@ dev = [
   "pytest>=8",
   "pytest-cov>=5",
   "ruff>=0.8",
+  "black>=24.10",
+  "isort>=5.13",
+  "flake8>=7",
+  "mypy>=1.13",
+  "types-PyYAML",
+  "pre-commit>=3",
+  "sphinx>=7",
+  "myst-parser>=2",
   "python-docx>=1.1",
   "python-pptx>=1.0",
 ]
@@ -35,11 +44,14 @@ dev = [
 [project.scripts]
 tabm-project = "tabm_project.cli:main"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/tabm_project"]
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.ruff]
-line-length = 88
+line-length = 79
 target-version = "py311"
 extend-exclude = [
   ".venv",
@@ -55,11 +67,25 @@ extend-exclude = [
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+# Flake8 enforces the 79-character rule using character counts. Ruff counts
+# East Asian display width, which is too strict for the report prose scripts.
+ignore = ["E501"]
 
-[tool.ruff.lint.per-file-ignores]
-# Report/PPT builders contain long Chinese prose strings for layout.
-"scripts/build_report.py" = ["E501"]
-"scripts/build_ppt.py" = ["E501"]
+[tool.black]
+line-length = 79
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 79
+known_first_party = ["tabm_project"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "scripts"]
+ignore_missing_imports = true
+check_untyped_defs = true
+no_implicit_optional = true
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --strict-config"
