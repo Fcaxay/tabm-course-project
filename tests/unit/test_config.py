@@ -1,3 +1,7 @@
+"""
+Implement the module.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,6 +12,12 @@ from tabm_project.config import dataset_config, load_config, resolve_path
 
 
 def test_load_config_and_dataset_config(tmp_path: Path) -> None:
+    """
+    Test load config and dataset config.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     path = tmp_path / "config.yaml"
     path.write_text(
         "paths:\n  results: custom-results\n"
@@ -22,5 +32,8 @@ def test_load_config_and_dataset_config(tmp_path: Path) -> None:
 
 
 def test_unknown_dataset_raises() -> None:
+    """
+    Test unknown dataset raises.
+    """
     with pytest.raises(KeyError):
         dataset_config({"datasets": {}}, "missing")

@@ -1,18 +1,22 @@
-"""Per-class and regression error analysis from saved test predictions."""
+"""
+Per-class and regression error analysis from saved test predictions.
+"""
 
 from __future__ import annotations
 
 import argparse
+import logging
 from pathlib import Path
 
 import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 from tabm_project.config import load_config
+
+matplotlib.use("Agg")
+LOGGER = logging.getLogger(__name__)
 
 MODEL_RUNS = [
     ("mlp_s", "MLP"),
@@ -23,13 +27,41 @@ SEEDS = [0, 1, 2, 3, 4]
 
 
 def _safe_divide(numerator: float, denominator: float) -> float:
+    """
+    Implement the internal helper for safe divide.
+
+    Args:
+        numerator: Input parameter.
+        denominator: Input parameter.
+
+    Returns:
+        Computed numeric value.
+    """
     return float(numerator / denominator) if denominator else 0.0
 
 
 def _load_predictions(
     results_root: Path, dataset: str, run_prefix: str, seed: int
 ) -> dict[str, np.ndarray] | None:
-    path = results_root / "raw" / dataset / f"{run_prefix}{seed}" / "predictions.npz"
+    """
+    Implement the internal helper for load predictions.
+
+    Args:
+        results_root: Root directory containing raw results.
+        dataset: Dataset name.
+        run_prefix: Input parameter.
+        seed: Random seed.
+
+    Returns:
+        Dictionary of results.
+    """
+    path = (
+        results_root
+        / "raw"
+        / dataset
+        / f"{run_prefix}{seed}"
+        / "predictions.npz"
+    )
     if not path.exists():
         return None
     arrays = np.load(path)
@@ -39,7 +71,18 @@ def _load_predictions(
 def classification_error_analysis(
     results_root: Path, dataset: str, n_classes: int
 ) -> list[dict]:
-    """Compute per-class recall, precision and F1 from saved test predictions."""
+    """
+    Compute per-class recall, precision and F1 from saved test
+    predictions.
+
+    Args:
+        results_root: Root directory containing raw results.
+        dataset: Dataset name.
+        n_classes: Number of classes.
+
+    Returns:
+        List of results.
+    """
     from sklearn.metrics import confusion_matrix
 
     rows: list[dict] = []
@@ -60,8 +103,12 @@ def classification_error_analysis(
             false_negative = int(matrix[label_index, :].sum() - true_positive)
             false_positive = int(matrix[:, label_index].sum() - true_positive)
             support = int(matrix[label_index, :].sum())
-            recall = _safe_divide(true_positive, true_positive + false_negative)
-            precision = _safe_divide(true_positive, true_positive + false_positive)
+            recall = _safe_divide(
+                true_positive, true_positive + false_negative
+            )
+            precision = _safe_divide(
+                true_positive, true_positive + false_positive
+            )
             f1 = _safe_divide(2 * precision * recall, precision + recall)
             rows.append(
                 {
@@ -79,7 +126,16 @@ def classification_error_analysis(
 
 
 def regression_error_analysis(results_root: Path, dataset: str) -> list[dict]:
-    """Compute RMSE and MAE by test-target quartile from saved predictions."""
+    """
+    Compute RMSE and MAE by test-target quartile from saved predictions.
+
+    Args:
+        results_root: Root directory containing raw results.
+        dataset: Dataset name.
+
+    Returns:
+        List of results.
+    """
     rows: list[dict] = []
     for run_prefix, label in MODEL_RUNS:
         predictions: list[tuple[np.ndarray, np.ndarray]] = []
@@ -97,7 +153,9 @@ def regression_error_analysis(results_root: Path, dataset: str) -> list[dict]:
             continue
         y_test = predictions[0][0]
         edges = np.quantile(y_test, [0.0, 0.25, 0.5, 0.75, 1.0])
-        bin_indices = np.clip(np.searchsorted(edges[1:-1], y_test, side="right"), 0, 3)
+        bin_indices = np.clip(
+            np.searchsorted(edges[1:-1], y_test, side="right"), 0, 3
+        )
         for bin_index in range(4):
             mask = bin_indices == bin_index
             rmse_values = []
@@ -126,7 +184,14 @@ def plot_error_analysis(
     regression: pd.DataFrame,
     figure_dir: Path,
 ) -> None:
-    """Plot per-class recall and target-quartile regression error."""
+    """
+    Plot per-class recall and target-quartile regression error.
+
+    Args:
+        classification: Input parameter.
+        regression: Input parameter.
+        figure_dir: Directory for generated figures.
+    """
     figure, axes = plt.subplots(1, 3, figsize=(16, 4))
     for axis, dataset in zip(axes[:2], ["adult", "covertype"], strict=True):
         subset = classification[
@@ -140,7 +205,8 @@ def plot_error_analysis(
             values = [
                 float(
                     subset[
-                        (subset["model"] == model) & (subset["class"] == class_index)
+                        (subset["model"] == model)
+                        & (subset["class"] == class_index)
                     ]["recall"].iloc[0]
                 )
                 for class_index in classes
@@ -181,12 +247,17 @@ def plot_error_analysis(
     axes[2].set_ylabel("RMSE")
     axes[2].legend(fontsize=8)
     figure.tight_layout()
-    figure.savefig(figure_dir / "error_analysis.png", dpi=160, bbox_inches="tight")
+    figure.savefig(
+        figure_dir / "error_analysis.png", dpi=160, bbox_inches="tight"
+    )
     plt.close(figure)
 
 
 def main() -> None:
-    """Parse CLI arguments and run the error-analysis pipeline."""
+    """
+    Parse CLI arguments and run the error-analysis pipeline.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()
@@ -208,11 +279,14 @@ def main() -> None:
 
     regression_rows = regression_error_analysis(results_root, "california")
     regression = pd.DataFrame(regression_rows)
-    regression.to_csv(summary_root / "error_analysis_regression.csv", index=False)
+    regression.to_csv(
+        summary_root / "error_analysis_regression.csv", index=False
+    )
     plot_error_analysis(classification, regression, figure_dir)
-    print(
-        f"Wrote {len(classification)} classification rows and "
-        f"{len(regression)} regression rows"
+    LOGGER.info(
+        "Wrote %s classification rows and %s regression rows",
+        len(classification),
+        len(regression),
     )
 
 

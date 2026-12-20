@@ -1,13 +1,17 @@
-"""Write SHA256 checksums and sizes for the locally saved raw data files."""
+"""
+Write SHA256 checksums and sizes for the locally saved raw data files.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+LOGGER = logging.getLogger(__name__)
 RAW = ROOT / "data" / "raw"
 
 FILES = [
@@ -22,6 +26,15 @@ FILES = [
 
 
 def _sha256(path: Path) -> str:
+    """
+    Implement the internal helper for sha256.
+
+    Args:
+        path: Filesystem path.
+
+    Returns:
+        String result.
+    """
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -30,7 +43,10 @@ def _sha256(path: Path) -> str:
 
 
 def main() -> None:
-    """Compute SHA256 checksums and sizes for local raw data files."""
+    """
+    Compute SHA256 checksums and sizes for local raw data files.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     files = []
     for relative, rows, role in FILES:
         path = RAW / relative
@@ -57,7 +73,7 @@ def main() -> None:
     output.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Wrote {output} with {len(files)} files")
+    LOGGER.info("Wrote %s with %s files", output, len(files))
 
 
 if __name__ == "__main__":

@@ -15,7 +15,9 @@ dist/
 wheelhouse/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
+docs/_build/
 .dsh-office-*/
 htmlcov/
 .idea/

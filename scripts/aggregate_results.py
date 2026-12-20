@@ -1,17 +1,31 @@
-"""Aggregate raw per-run metrics into tables."""
+"""
+Aggregate raw per-run metrics into tables.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import logging
 from pathlib import Path
 
 import pandas as pd
 
 from tabm_project.config import load_config
 
+LOGGER = logging.getLogger(__name__)
+
 
 def _flatten(metrics: dict) -> dict:
+    """
+    Implement the internal helper for flatten.
+
+    Args:
+        metrics: Metrics dictionary.
+
+    Returns:
+        Dictionary of results.
+    """
     row: dict = {
         "dataset": metrics["dataset"],
         "model": metrics["model"],
@@ -26,7 +40,9 @@ def _flatten(metrics: dict) -> dict:
         "n_params": metrics.get("n_params"),
         "train_time_s": metrics.get("train_time_s"),
         "inference_time_s": metrics.get("inference_time_s"),
-        "inference_time_per_sample_ms": metrics.get("inference_time_per_sample_ms"),
+        "inference_time_per_sample_ms": metrics.get(
+            "inference_time_per_sample_ms"
+        ),
         "peak_memory_mb": metrics.get("peak_memory_mb"),
         "best_epoch": metrics.get("best_epoch"),
         "epochs_run": metrics.get("epochs_run"),
@@ -43,6 +59,15 @@ def _flatten(metrics: dict) -> dict:
 
 
 def _numeric_columns(frame: pd.DataFrame) -> list[str]:
+    """
+    Implement the internal helper for numeric columns.
+
+    Args:
+        frame: Input parameter.
+
+    Returns:
+        List of results.
+    """
     exclude = {"seed", "k"}
     result = []
     for column in frame.columns:
@@ -54,7 +79,16 @@ def _numeric_columns(frame: pd.DataFrame) -> list[str]:
 
 
 def build_tables(results_root: Path, summary_root: Path) -> None:
-    """Read per-run metrics and write all summary tables."""
+    """
+    Read per-run metrics and write all summary tables.
+
+    Args:
+        results_root: Root directory containing raw results.
+        summary_root: Input parameter.
+
+    Raises:
+        SystemExit: Raised when the operation cannot proceed.
+    """
     summary_root.mkdir(parents=True, exist_ok=True)
     rows = []
     for path in sorted((results_root / "raw").glob("*/*/metrics.json")):
@@ -122,11 +156,19 @@ def build_tables(results_root: Path, summary_root: Path) -> None:
         member = pd.DataFrame(member_rows)
         member = member.sort_values(["dataset", "k", "seed"])
         member.to_csv(summary_root / "member_analysis.csv", index=False)
-    print(f"Wrote {len(runs)} runs, {len(summary)} summary rows to {summary_root}")
+    LOGGER.info(
+        "Wrote %s runs, %s summary rows to %s",
+        len(runs),
+        len(summary),
+        summary_root,
+    )
 
 
 def main() -> None:
-    """Parse CLI arguments and build summary tables."""
+    """
+    Parse CLI arguments and build summary tables.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()

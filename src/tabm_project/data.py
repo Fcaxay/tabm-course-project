@@ -1,4 +1,6 @@
-"""Dataset download, fixed splits and leakage-safe preprocessing."""
+"""
+Dataset download, fixed splits and leakage-safe preprocessing.
+"""
 
 from __future__ import annotations
 
@@ -26,7 +28,9 @@ CALIFORNIA_PAGE = (
 
 @dataclass
 class PreparedData:
-    """Preprocessed arrays and metadata for one dataset."""
+    """
+    Preprocessed arrays and metadata for one dataset.
+    """
 
     name: str
     task_type: str
@@ -49,7 +53,15 @@ class PreparedData:
 
 
 def data_paths(config: dict[str, Any]) -> dict[str, Path]:
-    """Return configured data directories."""
+    """
+    Return configured data directories.
+
+    Args:
+        config: Configuration dictionary.
+
+    Returns:
+        Dictionary of results.
+    """
     data_cfg = config.get("data", {})
     return {
         "raw": Path(data_cfg.get("raw_dir", "data/raw")),
@@ -62,9 +74,24 @@ def data_paths(config: dict[str, Any]) -> dict[str, Path]:
 def _encode_target(
     y_raw: pd.Series, task_type: str, n_classes: int | None
 ) -> np.ndarray:
-    """Encode labels into the integer / float targets used by the models."""
+    """
+    Encode labels into the integer / float targets used by the models.
+
+    Args:
+        y_raw: Input parameter.
+        task_type: Input parameter.
+        n_classes: Number of classes.
+
+    Returns:
+        Result of the operation.
+
+    Raises:
+        ValueError: Raised when the operation cannot proceed.
+    """
     if task_type == "regression":
-        values = pd.to_numeric(y_raw, errors="raise").to_numpy(dtype=np.float32)
+        values = pd.to_numeric(y_raw, errors="raise").to_numpy(
+            dtype=np.float32
+        )
         if np.isnan(values).any():
             raise ValueError("Regression target contains missing values")
         return values
@@ -86,7 +113,9 @@ def _encode_target(
         if numeric.notna().all():
             values = numeric.astype(np.int64)
             unique = sorted(values.unique().tolist())
-            if n_classes is not None and unique == list(range(1, n_classes + 1)):
+            if n_classes is not None and unique == list(
+                range(1, n_classes + 1)
+            ):
                 values = values - 1
             elif n_classes is not None and unique == list(range(n_classes)):
                 pass
@@ -94,7 +123,9 @@ def _encode_target(
                 mapping = {label: index for index, label in enumerate(unique)}
                 values = values.map(mapping)
             if n_classes is not None and values.max() >= n_classes:
-                raise ValueError(f"Multiclass labels exceed n_classes={n_classes}")
+                raise ValueError(
+                    f"Multiclass labels exceed n_classes={n_classes}"
+                )
             return values.to_numpy(dtype=np.int64)
         classes = sorted(text.unique())
         mapping = {label: index for index, label in enumerate(classes)}
@@ -110,7 +141,19 @@ def _split_indices(
     splits_dir: Path,
     dataset_name: str,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Create or load a fixed 64/16/20 train/val/test split."""
+    """
+    Create or load a fixed 64/16/20 train/val/test split.
+
+    Args:
+        y: Second value or tensor.
+        task_type: Input parameter.
+        split_seed: Input parameter.
+        splits_dir: Input parameter.
+        dataset_name: Input parameter.
+
+    Returns:
+        Tuple of results.
+    """
     splits_dir.mkdir(parents=True, exist_ok=True)
     path = splits_dir / f"{dataset_name}_seed{split_seed}.npz"
     if path.exists():
@@ -133,11 +176,15 @@ def _split_indices(
             stratify=y[trainval] if task_type != "regression" else None,
         )
     except ValueError as exc:
-        logger.warning("Stratified split failed (%s); using a plain split", exc)
+        logger.warning(
+            "Stratified split failed (%s); using a plain split", exc
+        )
         trainval, test = train_test_split(
             indices, test_size=0.2, random_state=split_seed
         )
-        train, val = train_test_split(trainval, test_size=0.2, random_state=split_seed)
+        train, val = train_test_split(
+            trainval, test_size=0.2, random_state=split_seed
+        )
     np.savez_compressed(path, train=train, val=val, test=test)
     return train, val, test
 
@@ -148,7 +195,21 @@ def _load_raw_dataframe(
     raw_dir: Path,
     cache_dir: Path,
 ) -> pd.DataFrame:
-    """Load the raw CSV, downloading it if it is not present."""
+    """
+    Load the raw CSV, downloading it if it is not present.
+
+    Args:
+        dataset_name: Input parameter.
+        dataset_config: Input parameter.
+        raw_dir: Input parameter.
+        cache_dir: Input parameter.
+
+    Returns:
+        Result of the operation.
+
+    Raises:
+        ValueError: Raised when the operation cannot proceed.
+    """
     raw_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
     path = raw_dir / f"{dataset_name}.csv"
@@ -174,7 +235,9 @@ def _load_raw_dataframe(
     elif loader == "sklearn_california_housing":
         from sklearn.datasets import fetch_california_housing
 
-        bunch = fetch_california_housing(as_frame=True, data_home=str(cache_dir))
+        bunch = fetch_california_housing(
+            as_frame=True, data_home=str(cache_dir)
+        )
         frame = bunch.frame
     else:
         raise ValueError(f"Unknown loader: {loader}")
@@ -189,7 +252,22 @@ def _subsample_indices(
     seed: int,
     task_type: str,
 ) -> np.ndarray:
-    """Take a fixed stratified subset of indices for a reduced budget."""
+    """
+    Take a fixed stratified subset of indices for a reduced budget.
+
+    Args:
+        indices: Input parameter.
+        y: Second value or tensor.
+        fraction: Input parameter.
+        seed: Random seed.
+        task_type: Input parameter.
+
+    Returns:
+        Result of the operation.
+
+    Raises:
+        ValueError: Raised when the operation cannot proceed.
+    """
     if fraction >= 1.0:
         return indices
     if fraction <= 0.0:
@@ -216,7 +294,19 @@ def _try_load_cached(
     processed_dir: Path,
     source: str = "",
 ) -> PreparedData | None:
-    """Load a processed cache when its metadata matches the current setup."""
+    """
+    Load a processed cache when its metadata matches the current setup.
+
+    Args:
+        dataset_name: Input parameter.
+        dataset_config: Input parameter.
+        split_seed: Input parameter.
+        processed_dir: Input parameter.
+        source: Input parameter.
+
+    Returns:
+        Result of the operation.
+    """
     cache_path = processed_dir / f"{dataset_name}_seed{split_seed}.npz"
     meta_path = processed_dir / f"{dataset_name}_seed{split_seed}.json"
     if not (cache_path.exists() and meta_path.exists()):
@@ -271,7 +361,27 @@ def prepare_from_frame(
     use_cache: bool = True,
     source: str = "",
 ) -> PreparedData:
-    """Preprocess a dataframe, fitting all stateful steps on the training split."""
+    """
+    Preprocess a dataframe, fitting all stateful steps on the training
+    split.
+
+    Args:
+        frame: Input parameter.
+        dataset_name: Input parameter.
+        dataset_config: Input parameter.
+        split_seed: Input parameter.
+        processed_dir: Input parameter.
+        splits_dir: Input parameter.
+        use_cache: Input parameter.
+        source: Input parameter.
+
+    Returns:
+        Result of the operation.
+
+    Raises:
+        KeyError: If the target column is missing.
+        RuntimeError: If categorical data is missing.
+    """
     processed_dir.mkdir(parents=True, exist_ok=True)
     splits_dir.mkdir(parents=True, exist_ok=True)
     cache_path = processed_dir / f"{dataset_name}_seed{split_seed}.npz"
@@ -294,7 +404,9 @@ def prepare_from_frame(
             return cached
 
     if target_column not in frame.columns:
-        raise KeyError(f"Target column {target_column!r} not found in {dataset_name}")
+        raise KeyError(
+            f"Target column {target_column!r} not found in {dataset_name}"
+        )
 
     y = _encode_target(frame[target_column], task_type, n_classes)
     features = frame.drop(columns=[target_column]).copy()
@@ -414,7 +526,7 @@ def prepare_from_frame(
     )
 
     if use_cache:
-        payload = {
+        payload: dict[str, np.ndarray] = {
             "x_num_train": prepared.x_num_train,
             "x_num_val": prepared.x_num_val,
             "x_num_test": prepared.x_num_test,
@@ -424,6 +536,12 @@ def prepare_from_frame(
         }
         has_cat = x_cat_train is not None
         if has_cat:
+            if (
+                prepared.x_cat_train is None
+                or prepared.x_cat_val is None
+                or prepared.x_cat_test is None
+            ):
+                raise RuntimeError("categorical data is missing")
             payload.update(
                 {
                     "x_cat_train": prepared.x_cat_train,
@@ -431,7 +549,7 @@ def prepare_from_frame(
                     "x_cat_test": prepared.x_cat_test,
                 }
             )
-        np.savez_compressed(cache_path, **payload)
+        np.savez_compressed(cache_path, **payload)  # type: ignore[arg-type]
         write_json(
             meta_path,
             {
@@ -466,7 +584,16 @@ def prepare_from_frame(
 
 
 def prepare_dataset(dataset_name: str, config: dict[str, Any]) -> PreparedData:
-    """Download (if needed) and prepare one configured dataset."""
+    """
+    Download (if needed) and prepare one configured dataset.
+
+    Args:
+        dataset_name: Input parameter.
+        config: Configuration dictionary.
+
+    Returns:
+        Result of the operation.
+    """
     dataset_cfg = dict(config["datasets"][dataset_name])
     paths = data_paths(config)
     split_seed = int(config.get("split_seed", 42))
@@ -485,7 +612,9 @@ def prepare_dataset(dataset_name: str, config: dict[str, Any]) -> PreparedData:
     )
     if cached is not None:
         return cached
-    frame = _load_raw_dataframe(dataset_name, dataset_cfg, paths["raw"], paths["cache"])
+    frame = _load_raw_dataframe(
+        dataset_name, dataset_cfg, paths["raw"], paths["cache"]
+    )
     return prepare_from_frame(
         frame,
         dataset_name,
@@ -499,10 +628,20 @@ def prepare_dataset(dataset_name: str, config: dict[str, Any]) -> PreparedData:
 
 
 def download_all(config: dict[str, Any]) -> dict[str, int]:
-    """Download raw data for all configured datasets and return row counts."""
+    """
+    Download raw data for all configured datasets and return row counts.
+
+    Args:
+        config: Configuration dictionary.
+
+    Returns:
+        Dictionary of results.
+    """
     paths = data_paths(config)
     counts: dict[str, int] = {}
     for name, dataset_cfg in config["datasets"].items():
-        frame = _load_raw_dataframe(name, dataset_cfg, paths["raw"], paths["cache"])
+        frame = _load_raw_dataframe(
+            name, dataset_cfg, paths["raw"], paths["cache"]
+        )
         counts[name] = len(frame)
     return counts

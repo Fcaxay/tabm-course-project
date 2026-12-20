@@ -1,4 +1,6 @@
-"""High-level experiment runner with persistent, traceable artifacts."""
+"""
+High-level experiment runner with persistent, traceable artifacts.
+"""
 
 from __future__ import annotations
 
@@ -25,7 +27,12 @@ from tabm_project.utils import resolve_device, write_json
 
 
 def version_info() -> dict[str, str | None]:
-    """Collect installed package versions used in an experiment."""
+    """
+    Collect installed package versions used in an experiment.
+
+    Returns:
+        Dictionary of results.
+    """
     packages = [
         "torch",
         "tabm",
@@ -45,7 +52,12 @@ def version_info() -> dict[str, str | None]:
 
 
 def git_commit() -> str | None:
-    """Return the current git commit if the project is a git repository."""
+    """
+    Return the current git commit if the project is a git repository.
+
+    Returns:
+        Result of the operation.
+    """
     try:
         output = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],
@@ -58,7 +70,17 @@ def git_commit() -> str | None:
 
 
 def run_id(model_name: str, k: int, seed: int) -> str:
-    """Deterministic name for one run."""
+    """
+    Deterministic name for one run.
+
+    Args:
+        model_name: Input parameter.
+        k: Number of TabM ensemble members.
+        seed: Random seed.
+
+    Returns:
+        String result.
+    """
     if model_name == "tabm":
         return f"tabm_k{k}_s{seed}"
     return f"{model_name}_s{seed}"
@@ -73,16 +95,31 @@ def _save_predictions(
     k: int,
     save_member_predictions_k: int,
 ) -> None:
+    """
+    Implement the internal helper for save predictions.
+
+    Args:
+        path: Filesystem path.
+        data: Prepared dataset.
+        test_output: Input parameter.
+        model_name: Input parameter.
+        k: Number of TabM ensemble members.
+        save_member_predictions_k: Input parameter.
+    """
     payload: dict[str, np.ndarray] = {
         "y_test": np.asarray(data.y_test),
         "y_pred": np.asarray(test_output["y_pred"]),
     }
     if test_output["probabilities"] is not None:
         payload["probabilities"] = np.asarray(test_output["probabilities"])
-    np.savez_compressed(path, **payload)
+    np.savez_compressed(path, **payload)  # type: ignore[arg-type]
 
     members = test_output["member_output"]
-    if model_name == "tabm" and k >= save_member_predictions_k and members is not None:
+    if (
+        model_name == "tabm"
+        and k >= save_member_predictions_k
+        and members is not None
+    ):
         member_path = path.with_name("member_preds.npz")
         key = (
             "member_predictions"
@@ -92,7 +129,7 @@ def _save_predictions(
         np.savez_compressed(
             member_path,
             y_test=np.asarray(data.y_test),
-            **{key: np.asarray(members)},
+            **{key: np.asarray(members)},  # type: ignore[arg-type]
         )
 
 
@@ -105,7 +142,23 @@ def run_experiment(
     seed: int = 0,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Run one configuration and persist all evidence."""
+    """
+    Run one configuration and persist all evidence.
+
+    Args:
+        config: Configuration dictionary.
+        dataset_name: Input parameter.
+        model_name: Input parameter.
+        k: Number of TabM ensemble members.
+        seed: Random seed.
+        force: Input parameter.
+
+    Returns:
+        Dictionary of results.
+
+    Raises:
+        ValueError: Raised when the operation cannot proceed.
+    """
     paths = config.get("paths", {})
     results_root = Path(paths.get("results", "results"))
     artifacts_root = Path(paths.get("artifacts", "artifacts"))
@@ -218,7 +271,9 @@ def run_experiment(
             "device": str(device),
             "cuda_available": torch.cuda.is_available(),
             "cuda_device_name": (
-                torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+                torch.cuda.get_device_name(0)
+                if torch.cuda.is_available()
+                else None
             ),
             "versions": version_info(),
             "git_commit": git_commit(),

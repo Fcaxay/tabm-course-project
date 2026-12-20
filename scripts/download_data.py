@@ -1,9 +1,12 @@
-"""Download datasets, prepare splits and write the data card."""
+"""
+Download datasets, prepare splits and write the data card.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import logging
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -14,9 +17,20 @@ from tabm_project.config import load_config
 from tabm_project.data import data_paths, prepare_dataset
 from tabm_project.utils import read_json, write_json
 
+LOGGER = logging.getLogger(__name__)
+
 
 def fetch_openml_metadata(openml_id: int, metadata_dir: Path) -> dict:
-    """Fetch and persist the OpenML dataset description."""
+    """
+    Fetch and persist the OpenML dataset description.
+
+    Args:
+        openml_id: Input parameter.
+        metadata_dir: Input parameter.
+
+    Returns:
+        Dictionary of results.
+    """
     metadata_dir.mkdir(parents=True, exist_ok=True)
     url = f"https://api.openml.org/api/v1/json/data/{openml_id}"
     with urllib.request.urlopen(url, timeout=60) as response:
@@ -26,7 +40,12 @@ def fetch_openml_metadata(openml_id: int, metadata_dir: Path) -> dict:
 
 
 def write_data_card(config: dict) -> None:
-    """Write ``data/README.md`` from persisted raw data and metadata."""
+    """
+    Write ``data/README.md`` from persisted raw data and metadata.
+
+    Args:
+        config: Configuration dictionary.
+    """
     paths = data_paths(config)
     lines = [
         "# 数据说明",
@@ -49,23 +68,34 @@ def write_data_card(config: dict) -> None:
         raw = pd.read_csv(raw_path)
         missing = int(raw.isna().sum().sum())
         if raw.dtypes.astype(str).eq("object").any():
-            missing += int((raw.select_dtypes(include="object") == "?").sum().sum())
+            missing += int(
+                (raw.select_dtypes(include="object") == "?").sum().sum()
+            )
         source = prepared.source or "-"
         version = "-"
         if dataset_cfg.get("loader") == "openml":
-            meta_path = metadata_dir / f"openml_{dataset_cfg['openml_id']}.json"
+            meta_path = (
+                metadata_dir / f"openml_{dataset_cfg['openml_id']}.json"
+            )
             if meta_path.exists():
                 meta = read_json(meta_path).get("data_set_description", {})
-                version = f"{meta.get('version', '-')} / {meta.get('licence', '-')}"
+                version = (
+                    f"{meta.get('version', '-')} / {meta.get('licence', '-')}"
+                )
         else:
             version = "scikit-learn / see source page"
+        split_sizes = (
+            f"{len(prepared.y_train)}/{len(prepared.y_val)}/"
+            f"{len(prepared.y_test)}"
+        )
         lines.append(
             f"| {name} | {source} | {version} | {len(raw)} | "
             f"{prepared.n_num_features + len(prepared.cat_cardinalities)} | "
-            f"{prepared.task_type} | {missing} | "
-            f"{len(prepared.y_train)}/{len(prepared.y_val)}/{len(prepared.y_test)} |"
+            f"{prepared.task_type} | {missing} | {split_sizes} |"
         )
-        train_fraction = float(dataset_cfg.get("train_subsample_fraction", 1.0))
+        train_fraction = float(
+            dataset_cfg.get("train_subsample_fraction", 1.0)
+        )
         val_fraction = float(dataset_cfg.get("val_subsample_fraction", 1.0))
         if train_fraction < 1.0 or val_fraction < 1.0:
             notes.append(
@@ -112,11 +142,16 @@ def write_data_card(config: dict) -> None:
             "",
         ]
     )
-    (paths["raw"].parent / "README.md").write_text("\n".join(lines), encoding="utf-8")
+    (paths["raw"].parent / "README.md").write_text(
+        "\n".join(lines), encoding="utf-8"
+    )
 
 
 def main() -> None:
-    """Parse CLI arguments, prepare datasets and write the data card."""
+    """
+    Parse CLI arguments, prepare datasets and write the data card.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     args = parser.parse_args()
@@ -128,13 +163,17 @@ def main() -> None:
             fetch_openml_metadata(int(dataset_cfg["openml_id"]), metadata_dir)
     for name in config["datasets"]:
         prepared = prepare_dataset(name, config)
-        print(
-            f"{name}: rows train/val/test = "
-            f"{len(prepared.y_train)}/{len(prepared.y_val)}/{len(prepared.y_test)}, "
-            f"n_num={prepared.n_num_features}, cat={prepared.cat_cardinalities}"
+        LOGGER.info(
+            "%s: rows train/val/test = %s/%s/%s, n_num=%s, cat=%s",
+            name,
+            len(prepared.y_train),
+            len(prepared.y_val),
+            len(prepared.y_test),
+            prepared.n_num_features,
+            prepared.cat_cardinalities,
         )
     write_data_card(config)
-    print(f"Wrote {paths['raw'].parent / 'README.md'}")
+    LOGGER.info("Wrote %s", paths["raw"].parent / "README.md")
 
 
 if __name__ == "__main__":

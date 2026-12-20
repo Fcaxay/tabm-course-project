@@ -1,4 +1,6 @@
-"""Prediction and evaluation helpers."""
+"""
+Prediction and evaluation helpers.
+"""
 
 from __future__ import annotations
 
@@ -27,7 +29,8 @@ def predict_torch(
     measure_time: bool = False,
     collect_members: bool = True,
 ) -> dict[str, Any]:
-    """Run batched inference for one split.
+    """
+    Run batched inference for one split.
 
     Args:
         model: Trained torch model.
@@ -42,12 +45,17 @@ def predict_torch(
 
     Returns:
         Predictions, optional member predictions, metrics and timing.
+
+    Raises:
+        ValueError: Raised when the operation cannot proceed.
     """
     model.eval()
     x_num_array = getattr(data, f"x_num_{part}")
     x_cat_array = getattr(data, f"x_cat_{part}")
     y_true = np.asarray(getattr(data, f"y_{part}"))
-    x_num_tensor = torch.as_tensor(x_num_array, dtype=torch.float32, device=device)
+    x_num_tensor = torch.as_tensor(
+        x_num_array, dtype=torch.float32, device=device
+    )
     x_cat_tensor = (
         torch.as_tensor(x_cat_array, dtype=torch.int64, device=device)
         if x_cat_array is not None
@@ -63,26 +71,38 @@ def predict_torch(
         start = time.perf_counter()
     for index in range(0, num, batch_size):
         end = min(index + batch_size, num)
-        x_num_batch = x_num_tensor[index:end] if x_num_tensor.shape[1] > 0 else None
-        x_cat_batch = x_cat_tensor[index:end] if x_cat_tensor is not None else None
+        x_num_batch = (
+            x_num_tensor[index:end] if x_num_tensor.shape[1] > 0 else None
+        )
+        x_cat_batch = (
+            x_cat_tensor[index:end] if x_cat_tensor is not None else None
+        )
         output = model(x_num_batch, x_cat_batch)
         if data.task_type == "regression":
             if model_name == "tabm":
                 member = output.squeeze(-1)
                 if collect_members:
                     member_original = member * data.label_std + data.label_mean
-                    predictions_list.append(member_original.mean(dim=1).cpu().numpy())
+                    predictions_list.append(
+                        member_original.mean(dim=1).cpu().numpy()
+                    )
                     member_list.append(member_original.cpu().numpy())
                 else:
-                    prediction = member.mean(dim=1) * data.label_std + data.label_mean
+                    prediction = (
+                        member.mean(dim=1) * data.label_std + data.label_mean
+                    )
                     predictions_list.append(prediction.cpu().numpy())
             else:
-                prediction = output.squeeze(-1) * data.label_std + data.label_mean
+                prediction = (
+                    output.squeeze(-1) * data.label_std + data.label_mean
+                )
                 predictions_list.append(prediction.cpu().numpy())
         else:
             if model_name == "tabm":
                 member_probs = torch.softmax(output.float(), dim=-1)
-                probabilities_list.append(member_probs.mean(dim=1).cpu().numpy())
+                probabilities_list.append(
+                    member_probs.mean(dim=1).cpu().numpy()
+                )
                 if collect_members:
                     member_list.append(member_probs.cpu().numpy())
             else:
@@ -135,7 +155,22 @@ def validation_score(
     y_pred: np.ndarray,
     probabilities: np.ndarray | None,
 ) -> float:
-    """Compute the validation score used for early stopping (higher is better)."""
+    """
+    Compute the validation score used for early stopping (higher is
+    better).
+
+    Args:
+        task_type: Input parameter.
+        y_true: Ground-truth labels or targets.
+        y_pred: Input parameter.
+        probabilities: Per-sample class probabilities.
+
+    Returns:
+        Computed numeric value.
+
+    Raises:
+        ValueError: Raised when the operation cannot proceed.
+    """
     if task_type == "regression":
         return -float(np.sqrt(mean_squared_error(y_true, y_pred)))
     if probabilities is None:
@@ -151,5 +186,13 @@ def validation_score(
 
 
 def is_neural_model(model_name: str) -> bool:
-    """Whether the model is implemented in PyTorch."""
+    """
+    Whether the model is implemented in PyTorch.
+
+    Args:
+        model_name: Input parameter.
+
+    Returns:
+        Whether the condition is true.
+    """
     return model_name in {"mlp", "tabm"}

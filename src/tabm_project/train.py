@@ -1,4 +1,6 @@
-"""Training loops for neural, tree and dummy baselines."""
+"""
+Training loops for neural, tree and dummy baselines.
+"""
 
 from __future__ import annotations
 
@@ -29,7 +31,9 @@ from tabm_project.utils import PeakMemoryTracker, seed_everything
 
 @dataclass
 class TrainResult:
-    """Everything produced by one training run."""
+    """
+    Everything produced by one training run.
+    """
 
     model: Any
     test_output: dict[str, Any]
@@ -51,7 +55,18 @@ def _neural_loss(
     task_type: str,
     k: int,
 ) -> torch.Tensor:
-    """Average the loss over ensemble members exactly as in TabM's example."""
+    """
+    Average the loss over ensemble members exactly as in TabM's example.
+
+    Args:
+        output: Input parameter.
+        target: Input parameter.
+        task_type: Input parameter.
+        k: Number of TabM ensemble members.
+
+    Returns:
+        Result of the operation.
+    """
     if k > 1 or output.ndim == 3:
         batch, members, d_out = output.shape
         output = output.reshape(batch * members, d_out)
@@ -75,9 +90,35 @@ def train_torch_model(
     checkpoint_path: Path | None = None,
     save_checkpoint: bool = True,
 ) -> TrainResult:
-    """Train MLP or TabM with validation-based early stopping."""
+    """
+    Train MLP or TabM with validation-based early stopping.
+
+    Args:
+        data: Prepared dataset.
+        dataset_cfg: Input parameter.
+        training_cfg: Input parameter.
+        model_name: Input parameter.
+        k: Number of TabM ensemble members.
+        seed: Random seed.
+        device: Input parameter.
+        eval_batch_size: Input parameter.
+        checkpoint_path: Input parameter.
+        save_checkpoint: Input parameter.
+
+    Returns:
+        Result of the operation.
+
+    Raises:
+        NotImplementedError: If the model type is unsupported.
+        ValueError: If classification data lacks ``n_classes``.
+    """
     seed_everything(seed)
-    d_out = 1 if data.task_type == "regression" else int(data.n_classes)
+    if data.task_type == "regression":
+        d_out = 1
+    else:
+        if data.n_classes is None:
+            raise ValueError("n_classes is required for classification")
+        d_out = int(data.n_classes)
     model = make_model(
         model_name,
         n_num_features=data.n_num_features,
@@ -93,7 +134,9 @@ def train_torch_model(
         lr=float(training_cfg["lr"]),
         weight_decay=float(training_cfg["weight_decay"]),
     )
-    x_num_train = torch.as_tensor(data.x_num_train, dtype=torch.float32, device=device)
+    x_num_train = torch.as_tensor(
+        data.x_num_train, dtype=torch.float32, device=device
+    )
     x_cat_train = (
         torch.as_tensor(data.x_cat_train, dtype=torch.int64, device=device)
         if data.x_cat_train is not None
@@ -135,7 +178,9 @@ def train_torch_model(
         for batch_indices in permutation.split(batch_size):
             optimizer.zero_grad(set_to_none=True)
             x_num_batch = (
-                x_num_train[batch_indices] if x_num_train.shape[1] > 0 else None
+                x_num_train[batch_indices]
+                if x_num_train.shape[1] > 0
+                else None
             )
             x_cat_batch = (
                 x_cat_train[batch_indices] if x_cat_train is not None else None
@@ -149,7 +194,9 @@ def train_torch_model(
             )
             loss.backward()
             if grad_clip is not None:
-                torch.nn.utils.clip_grad_norm_(model.parameters(), float(grad_clip))
+                torch.nn.utils.clip_grad_norm_(
+                    model.parameters(), float(grad_clip)
+                )
             optimizer.step()
             batch_len = len(batch_indices)
             loss_sum += float(loss.detach().cpu()) * batch_len
@@ -173,7 +220,11 @@ def train_torch_model(
             val_output["probabilities"],
         )
         history.append(
-            {"epoch": float(epoch), "train_loss": train_loss, "val_score": score}
+            {
+                "epoch": float(epoch),
+                "train_loss": train_loss,
+                "val_score": score,
+            }
         )
         if score > best_score + 1e-12:
             best_score = score
@@ -257,17 +308,41 @@ def train_torch_model(
 
 
 def _tree_features(data: PreparedData, part: str) -> np.ndarray:
-    """Build the feature matrix for tree models (numeric + one-hot categories)."""
+    """
+    Build the feature matrix for tree models (numeric + one-hot
+    categories).
+
+    Args:
+        data: Prepared dataset.
+        part: Input parameter.
+
+    Returns:
+        Result of the operation.
+    """
     parts = [np.asarray(getattr(data, f"x_num_{part}"), dtype=np.float32)]
     x_cat = getattr(data, f"x_cat_{part}")
     if x_cat is not None:
         for index, cardinality in enumerate(data.cat_cardinalities):
-            parts.append(np.eye(cardinality, dtype=np.float32)[x_cat[:, index]])
+            parts.append(
+                np.eye(cardinality, dtype=np.float32)[x_cat[:, index]]
+            )
     return np.concatenate(parts, axis=1)
 
 
-def _align_probs(probs: np.ndarray, classes: np.ndarray, n_classes: int) -> np.ndarray:
-    """Expand predicted probability columns to the full class range."""
+def _align_probs(
+    probs: np.ndarray, classes: np.ndarray, n_classes: int
+) -> np.ndarray:
+    """
+    Expand predicted probability columns to the full class range.
+
+    Args:
+        probs: Input parameter.
+        classes: Input parameter.
+        n_classes: Number of classes.
+
+    Returns:
+        Result of the operation.
+    """
     if probs.shape[1] == n_classes:
         return probs
     aligned = np.zeros((len(probs), n_classes), dtype=np.float64)
@@ -285,7 +360,21 @@ def _predict_tree(
     *,
     measure_time: bool = False,
 ) -> dict[str, Any]:
-    """Predict with a fitted tree/dummy model."""
+    """
+    Predict with a fitted tree/dummy model.
+
+    Args:
+        model: Model name or model object.
+        data: Prepared dataset.
+        part: Input parameter.
+        measure_time: Input parameter.
+
+    Returns:
+        Dictionary of results.
+
+    Raises:
+        ValueError: If a classification dataset lacks ``n_classes``.
+    """
     features = _tree_features(data, part)
     y_true = np.asarray(getattr(data, f"y_{part}"))
     if measure_time:
@@ -294,8 +383,12 @@ def _predict_tree(
         y_pred = np.asarray(model.predict(features), dtype=np.float64)
         probabilities = None
     else:
+        if data.n_classes is None:
+            raise ValueError("n_classes is required for classification")
         raw_probs = np.asarray(model.predict_proba(features), dtype=np.float64)
-        probabilities = _align_probs(raw_probs, model.classes_, int(data.n_classes))
+        probabilities = _align_probs(
+            raw_probs, model.classes_, int(data.n_classes)
+        )
         probabilities /= probabilities.sum(axis=1, keepdims=True)
         y_pred = probabilities.argmax(axis=1)
     elapsed = time.perf_counter() - start if measure_time else None
@@ -321,7 +414,17 @@ def train_tree_model(
     *,
     seed: int,
 ) -> TrainResult:
-    """Train a HistGradientBoosting baseline."""
+    """
+    Train a HistGradientBoosting baseline.
+
+    Args:
+        data: Prepared dataset.
+        model_cfg: Input parameter.
+        seed: Random seed.
+
+    Returns:
+        Result of the operation.
+    """
     seed_everything(seed)
     x_train = _tree_features(data, "train")
     y_train = np.asarray(data.y_train)
@@ -338,7 +441,9 @@ def train_tree_model(
         "random_state": seed,
     }
     if params["early_stopping"]:
-        params["validation_fraction"] = float(model_cfg.get("validation_fraction", 0.1))
+        params["validation_fraction"] = float(
+            model_cfg.get("validation_fraction", 0.1)
+        )
         params["n_iter_no_change"] = int(model_cfg.get("n_iter_no_change", 16))
     if data.task_type == "regression":
         model: Any = HistGradientBoostingRegressor(**params)
@@ -346,7 +451,9 @@ def train_tree_model(
         model = HistGradientBoostingClassifier(**params)
 
     tracker = PeakMemoryTracker()
-    from sklearn.ensemble._hist_gradient_boosting import gradient_boosting as hgb_module
+    from sklearn.ensemble._hist_gradient_boosting import (
+        gradient_boosting as hgb_module,
+    )
 
     original_threads = hgb_module._openmp_effective_n_threads
     hgb_module._openmp_effective_n_threads = lambda *args, **kwargs: 1
@@ -373,7 +480,16 @@ def train_tree_model(
 
 
 def train_dummy_model(data: PreparedData, *, seed: int) -> TrainResult:
-    """Train a constant-prediction baseline."""
+    """
+    Train a constant-prediction baseline.
+
+    Args:
+        data: Prepared dataset.
+        seed: Random seed.
+
+    Returns:
+        Result of the operation.
+    """
     seed_everything(seed)
     x_train = _tree_features(data, "train")
     y_train = np.asarray(data.y_train)

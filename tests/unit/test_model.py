@@ -1,3 +1,7 @@
+"""
+Implement the module.
+"""
+
 from __future__ import annotations
 
 import torch
@@ -6,6 +10,9 @@ from tabm_project.model import make_model
 
 
 def test_tabm_output_shapes() -> None:
+    """
+    Test tabm output shapes.
+    """
     torch.manual_seed(0)
     model = make_model(
         "tabm",
@@ -25,6 +32,9 @@ def test_tabm_output_shapes() -> None:
 
 
 def test_mlp_output_shape() -> None:
+    """
+    Test mlp output shape.
+    """
     model = make_model(
         "mlp",
         n_num_features=3,
@@ -41,6 +51,9 @@ def test_mlp_output_shape() -> None:
 
 
 def test_tabm_has_gradients() -> None:
+    """
+    Test tabm has gradients.
+    """
     torch.manual_seed(0)
     model = make_model(
         "tabm",

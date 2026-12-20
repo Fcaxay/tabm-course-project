@@ -1,3 +1,7 @@
+"""
+Implement the module.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,6 +13,15 @@ from tabm_project.data import prepare_from_frame
 
 
 def _frame(seed: int = 0) -> pd.DataFrame:
+    """
+    Implement the internal helper for frame.
+
+    Args:
+        seed: Random seed.
+
+    Returns:
+        Result of the operation.
+    """
     rng = np.random.default_rng(seed)
     n = 120
     return pd.DataFrame(
@@ -23,10 +36,22 @@ def _frame(seed: int = 0) -> pd.DataFrame:
 
 
 def _config() -> dict:
+    """
+    Implement the internal helper for config.
+
+    Returns:
+        Dictionary of results.
+    """
     return {"task_type": "binclass", "target_column": "target", "n_classes": 2}
 
 
 def test_split_has_no_overlap_and_expected_sizes(tmp_path: Path) -> None:
+    """
+    Test split has no overlap and expected sizes.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     data = prepare_from_frame(
         _frame(),
         "synthetic",
@@ -56,6 +81,12 @@ def test_split_has_no_overlap_and_expected_sizes(tmp_path: Path) -> None:
 def test_preprocessing_does_not_use_validation_or_test_features(
     tmp_path: Path,
 ) -> None:
+    """
+    Test preprocessing does not use validation or test features.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     first = prepare_from_frame(
         _frame(),
         "synthetic",
@@ -69,7 +100,9 @@ def test_preprocessing_does_not_use_validation_or_test_features(
     train_indices = set(split["train"].tolist())
 
     changed = _frame()
-    mask = np.array([index not in train_indices for index in range(len(changed))])
+    mask = np.array(
+        [index not in train_indices for index in range(len(changed))]
+    )
     changed.loc[mask, "x1"] = changed.loc[mask, "x1"] + 1000.0
     changed.loc[mask, "x2"] = changed.loc[mask, "x2"] + 100
     second = prepare_from_frame(
@@ -85,8 +118,16 @@ def test_preprocessing_does_not_use_validation_or_test_features(
 
 
 def test_adult_like_labels_are_normalised(tmp_path: Path) -> None:
+    """
+    Test adult like labels are normalised.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     frame = _frame()
-    frame["target"] = np.where(np.arange(len(frame)) % 2 == 0, "<=50K.", ">50K.")
+    frame["target"] = np.where(
+        np.arange(len(frame)) % 2 == 0, "<=50K.", ">50K."
+    )
     data = prepare_from_frame(
         frame,
         "adult_like",

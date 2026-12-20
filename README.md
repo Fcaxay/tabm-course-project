@@ -32,14 +32,21 @@ tabm-course-project/
 ├─ .github/                 # CI 与 PR 模板
 ├─ configs/                 # 实验配置
 ├─ data/                    # 数据说明、校验和与本地数据目录（大文件不入库）
-├─ docs/                    # 架构与实验说明
+├─ notebooks/               # 可选探索；不承载最终核心实现
+├─ docs/                    # 架构、实验说明与 Sphinx API 文档
 ├─ scripts/                 # 下载、汇总、绘图、报告与 PPT 入口
 ├─ src/tabm_project/        # 正式业务代码
 ├─ tests/                   # 单元测试与冒烟测试
 ├─ results/                 # 原始结果、汇总表、运行清单和图表
 ├─ artifacts/               # 本地权重（gitignore）
 ├─ paper/                   # 论文式报告与答辩 PPT（生成）
+├─ requirements.txt         # 运行依赖
+├─ requirements.lock        # 已验证环境的精确锁定版本
+├─ setup.py                 # setuptools 打包入口
 ├─ pyproject.toml
+├─ .flake8
+├─ .pre-commit-config.yaml
+├─ Makefile
 ├─ .gitignore
 ├─ LICENSE
 └─ README.md
@@ -55,8 +62,10 @@ tabm-course-project/
 - 本机验证环境：Windows 11，Python 3.12.14，PyTorch 2.15.0（CPU 构建），
   tabm 0.0.3，rtdl_num_embeddings 0.0.12，scikit-learn 1.10.0，numpy 2.5.5，
   pandas 3.1.2，matplotlib 3.11.2；实际 device 为 CPU。
-- 精确依赖见 [requirements.lock](requirements.lock)；硬件、线程和随机性记录见
-  [environment.md](docs/environment.md)。
+- 实验环境精确依赖见 [requirements.lock](requirements.lock)；运行依赖见
+  [requirements.txt](requirements.txt)；开发工具见 `pyproject.toml` 的 `dev`
+  依赖；硬件、线程和随机性记录见 [environment.md](docs/environment.md)。
+- 开发与检查工具：black、isort、flake8、mypy、pre-commit、pytest、ruff。
 
 ### 安装
 
@@ -64,8 +73,11 @@ tabm-course-project/
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python -m pip install -e ".[dev]"
 ```
+
+> 也可以直接运行 `make install`；开发工具和测试依赖通过 `.[dev]` 安装。
 
 Linux/macOS：
 
@@ -73,6 +85,7 @@ Linux/macOS：
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python -m pip install -e ".[dev]"
 ```
 
@@ -119,9 +132,22 @@ python -m tabm_project.cli run-all --config configs/default.yaml
 ## 测试与质量检查
 
 ```powershell
-ruff format --check .
+black --check src tests scripts setup.py docs/conf.py
+isort --check-only src tests scripts setup.py docs/conf.py
+flake8 --jobs=1 src tests scripts setup.py docs/conf.py
+mypy src scripts
 ruff check .
+ruff format --check .
 pytest -q
+```
+
+也可以使用 `make lint`、`make format`、`make test`，或安装 pre-commit 后运行
+`pre-commit run --all-files`。
+
+文档构建：
+
+```powershell
+sphinx-build -b html docs docs/_build
 ```
 
 目前 16 项测试通过，覆盖数据划分与无泄漏、指标、模型输出形状/梯度、端到端冒烟、配置加载、CLI 参数解析和实验标识/环境版本。
