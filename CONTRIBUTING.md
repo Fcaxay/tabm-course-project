@@ -10,13 +10,19 @@
 ## Before opening a pull request
 
 ```powershell
-ruff format --check .
+black --check src tests scripts setup.py docs/conf.py
+isort --check-only src tests scripts setup.py docs/conf.py
+flake8 --jobs=1 src tests scripts setup.py docs/conf.py
+mypy src scripts
 ruff check .
+ruff format --check .
 pytest -q
 ```
 
 Use the pull request template in `.github/PULL_REQUEST_TEMPLATE.md` and describe
 what changed, how it was verified, and whether results or data splits changed.
+You can also install the local hooks once with `pre-commit install` and run
+`pre-commit run --all-files` before committing.
 
 ## Data and secrets
 
